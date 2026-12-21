@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a1d56" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aksonesavanh" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <title>Aksonesavanh School Management System | ໂຮງຮຽນ ອັກສອນສະຫວັນ</title>
+  <!-- Google Fonts: Plus Jakarta Sans, Noto Sans Thai, Noto Sans Lao -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#061229',
+              900: '#0a1d56',
+              800: '#102a54',
+              700: '#16386e',
+              600: '#1e488a'
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Lao"', '"Noto Sans Thai"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            'card': '0 4px 20px -2px rgba(10, 29, 86, 0.06), 0 2px 6px -1px rgba(10, 29, 86, 0.03)',
+            'card-hover': '0 14px 30px -6px rgba(10, 29, 86, 0.12), 0 4px 10px -2px rgba(10, 29, 86, 0.05)'
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Chart.js & QRCode.js & html5-qrcode -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    body {
+      background-color: #f4f7fb;
+      color: #0a1d56;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Lao', 'Noto Sans Thai', system-ui, sans-serif;
+    }
+    .auth-bg {
+      background: radial-gradient(circle at 15% 20%, rgba(29, 78, 216, 0.35), transparent 40%),
+                  radial-gradient(circle at 85% 80%, rgba(156, 163, 196, 0.25), transparent 42%),
+                  linear-gradient(135deg, #061229 0%, #0a1d56 55%, #102a54 100%);
+    }
+    .auth-grid {
+      background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.65); }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(29,78,216,0.92) 0%, rgba(30,72,138,0.88) 100%);
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px -4px rgba(29,78,216,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .kpi-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -6px rgba(10, 29, 86, 0.12), 0 4px 10px -2px rgba(10, 29, 86, 0.05);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: fixed; left: 0; top: 0; width: 100%; background: #ffffff; padding: 24px; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-200 selection:text-navy-950">
+
+  <!-- INLINE SVG CREST SHIELD LOGO DEFINITION (STRICTLY ORIGINAL COLORS: #0a1d56, #9ca3c4, #ffffff) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+    <defs>
+      <symbol id="aksonesavanh-crest" viewBox="0 0 120 138">
+        <!-- Outer White Border & Deep Navy Shield Base -->
+        <path d="M6 4 H114 V72 C114 107 87 126 60 135 C33 126 6 107 6 72 Z" fill="#0a1d56" stroke="#ffffff" stroke-width="2" />
+        <!-- Top Navy Bar -->
+        <rect x="12" y="10" width="96" height="10" fill="#0a1d56" />
+        <line x1="12" y1="22" x2="108" y2="22" stroke="#ffffff" stroke-width="3" />
+        <!-- Top-Left Quadrant (Deep Navy with White Vertical Pinstripes) -->
+        <rect x="12" y="25" width="46" height="49" fill="#0a1d56" />
+        <g stroke="#ffffff" stroke-width="1.2" opacity="0.92">
+          <line x1="17" y1="25" x2="17" y2="74" /><line x1="22" y1="25" x2="22" y2="74" />
+          <line x1="27" y1="25" x2="27" y2="74" /><line x1="32" y1="25" x2="32" y2="74" />
+          <line x1="37" y1="25" x2="37" y2="74" /><line x1="42" y1="25" x2="42" y2="74" />
+          <line x1="47" y1="25" x2="47" y2="74" /><line x1="52" y1="25" x2="52" y2="74" />
+        </g>
+        <!-- Top-Right Quadrant (Soft Slate / Periwinkle Blue #9ca3c4) -->
+        <rect x="62" y="25" width="46" height="49" fill="#9ca3c4" />
+        <!-- Bottom-Left Quadrant (Solid Deep Navy) -->
+        <path d="M12 78 H58 V121 C34 113 16 99 12 78 Z" fill="#0a1d56" />
+        <!-- Bottom-Right Quadrant (Deep Navy with White Vertical Pinstripes) -->
+        <clipPath id="br-quad">
+          <path d="M62 78 H108 C104 99 86 113 62 121 Z" />
+        </clipPath>
+        <path d="M62 78 H108 C104 99 86 113 62 121 Z" fill="#0a1d56" />
+        <g clip-path="url(#br-quad)" stroke="#ffffff" stroke-width="1.2" opacity="0.92">
+          <line x1="67" y1="78" x2="67" y2="122" /><line x1="72" y1="78" x2="72" y2="122" />
+          <line x1="77" y1="78" x2="77" y2="122" /><line x1="82" y1="78" x2="82" y2="122" />
+          <line x1="87" y1="78" x2="87" y2="122" /><line x1="92" y1="78" x2="92" y2="122" />
+          <line x1="97" y1="78" x2="97" y2="122" /><line x1="102" y1="78" x2="102" y2="122" />
+        </g>
+        <!-- Crisp White Serif Letter A -->
+        <text x="35" y="64" text-anchor="middle" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="40">A</text>
+        <!-- Pencil (White Cone, Deep Navy Tip & Body with White Lines) -->
+        <polygon points="85,30 74,47 96,47" fill="#ffffff" />
+        <polygon points="85,30 81,36 89,36" fill="#0a1d56" />
+        <rect x="74" y="47" width="22" height="24" fill="#0a1d56" />
+        <line x1="81" y1="47" x2="81" y2="71" stroke="#ffffff" stroke-width="1.5" />
+        <line x1="89" y1="47" x2="89" y2="71" stroke="#ffffff" stroke-width="1.5" />
+        <!-- Crisp White Serif Letter S -->
+        <text x="85" y="109" text-anchor="middle" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="38">S</text>
+        <!-- White Center Cross Dividers -->
+        <line x1="60" y1="22" x2="60" y2="123" stroke="#ffffff" stroke-width="3" />
+        <line x1="12" y1="76" x2="108" y2="76" stroke="#ffffff" stroke-width="3" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- SECURITY AUTH OVERLAY (LOG IN & CREATE ACCOUNT) -->
+  <div id="security-lock-overlay" class="fixed inset-0 z-[100] auth-bg auth-grid flex items-center justify-center p-4 overflow-y-auto">
+    <!-- Top-right Language Switcher on Backdrop -->
+    <div class="fixed top-4 right-4 z-[101] flex items-center bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-1 text-xs font-bold shadow-lg">
+      <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-xl transition bg-white text-navy-900 shadow-sm">EN</button>
+      <button type="button" data-lang="th" class="lang-btn px-2.5 py-1 rounded-xl transition text-white/80 hover:text-white">ไทย</button>
+      <button type="button" data-lang="lo" class="lang-btn px-2.5 py-1 rounded-xl transition text-white/80 hover:text-white">ລາວ</button>
+    </div>
+
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 glass-card rounded-3xl shadow-2xl border border-white/40 overflow-hidden my-auto fade-in">
+      <!-- Left Showcase Panel -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 p-8 text-white flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-16 w-60 h-60 rounded-full bg-blue-500/20 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-white mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Academic Year 2026–2027
+          </div>
+          <div class="w-20 h-24 mb-5 drop-shadow-2xl">
+            <svg class="w-20 h-24"><use href="#aksonesavanh-crest"/></svg>
+          </div>
+          <h2 class="text-2xl font-extrabold tracking-tight leading-tight">Aksonesavanh School</h2>
+          <p class="text-base text-[#9ca3c4] font-bold mt-1">ໂຮງຮຽນ ອັກສອນສະຫວັນ</p>
+          <p data-i18n="authSubtitle" class="text-xs text-slate-300 mt-3 leading-relaxed">
+            Unified Smart School Management System with QR & Face Scan Attendance, Classroom Grading, KPI Analytics, and LAK Payroll.
+          </p>
+        </div>
+
+        <div class="relative z-10 mt-8 pt-6 border-t border-white/15 grid grid-cols-3 gap-3 text-center">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5">
+            <div class="text-base font-extrabold text-white">3</div>
+            <div class="text-[10px] text-slate-300">Languages</div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5">
+            <div class="text-base font-extrabold text-[#9ca3c4]">QR + AI</div>
+            <div class="text-[10px] text-slate-300">Face Scan</div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5">
+            <div class="text-base font-extrabold text-emerald-400">LAK</div>
+            <div class="text-[10px] text-slate-300">Payroll</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Auth Form Panel -->
+      <div class="lg:col-span-7 bg-white flex flex-col">
+        <div class="grid grid-cols-2 p-2 bg-slate-100/80 m-6 mb-2 rounded-2xl text-xs font-extrabold border border-slate-200/80">
+          <button id="tab-login" type="button" data-i18n="tabLogin" class="py-2.5 rounded-xl bg-white text-navy-900 shadow-sm transition">Log In</button>
+          <button id="tab-register" type="button" data-i18n="tabRegister" class="py-2.5 rounded-xl text-slate-500 hover:text-navy-900 transition">Create Account</button>
+        </div>
+
+        <!-- LOG IN FORM -->
+        <form id="auth-login-form" class="px-6 sm:px-8 pb-8 pt-4 space-y-4">
+          <div>
+            <h3 class="text-xl font-extrabold text-navy-900">Welcome back</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Sign in with your school credentials to open the dashboard.</p>
+          </div>
+          <div>
+            <label for="login-identifier" data-i18n="lblEmailUser" class="block text-xs font-bold text-slate-700 mb-1.5">Email or Username</label>
+            <input id="login-identifier" type="text" autocomplete="username" placeholder="admin@aksonesavanh.edu" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none text-sm transition" required />
+          </div>
+          <div>
+            <label for="login-password" data-i18n="lblPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+            <div class="relative">
+              <input id="login-password" type="password" autocomplete="current-password" placeholder="••••" class="w-full px-4 py-3 pr-16 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none text-sm transition" required />
+              <button type="button" data-toggle-pwd="login-password" class="toggle-pwd-btn absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-navy-900 px-2 py-1 rounded-lg hover:bg-slate-100 transition">Show</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-600 font-medium">
+              <input id="login-remember" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-navy-900 focus:ring-navy-900" />
+              <span data-i18n="lblRemember">Remember me</span>
+            </label>
+            <span class="text-[11px] font-semibold text-emerald-600">🔒 SHA-256 Protected</span>
+          </div>
+          <div id="login-error-msg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 text-center"></div>
+          <button id="auth-login-btn" type="submit" data-i18n="btnLogin" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-navy-900 to-blue-700 hover:from-navy-800 hover:to-blue-600 text-white font-bold text-sm shadow-lg shadow-navy-900/20 transition active:scale-[0.99]">Log In</button>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-[11px] text-slate-700 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <span class="font-extrabold text-navy-900">Demo Admin:</span>
+            <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded-md font-bold">admin</code>
+            <span>or</span>
+            <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded-md font-bold">admin@aksonesavanh.edu</code>
+            <span>• Pass:</span>
+            <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded-md font-bold">1234</code>
+          </div>
+        </form>
+
+        <!-- CREATE ACCOUNT FORM -->
+        <form id="auth-register-form" class="px-6 sm:px-8 pb-8 pt-4 space-y-3.5 hidden">
+          <div>
+            <h3 class="text-xl font-extrabold text-navy-900">Create your account</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Register as Admin, Teacher, or Staff member.</p>
+          </div>
+          <div>
+            <label for="reg-fullname" data-i18n="lblFullName" class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+            <input id="reg-fullname" type="text" placeholder="e.g. Ms. Khamla Souvannavong" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none text-sm transition" required />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="reg-identifier" data-i18n="lblEmailUser" class="block text-xs font-bold text-slate-700 mb-1">Email or Username</label>
+              <input id="reg-identifier" type="text" placeholder="user@aksonesavanh.edu" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none text-sm transition" required />
+            </div>
+            <div>
+              <label for="reg-role" data-i18n="lblRole" class="block text-xs font-bold text-slate-700 mb-1">Role</label>
+              <select id="reg-role" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 outline-none text-sm font-semibold">
+                <option value="Admin">Admin</option>
+                <option value="Teacher">Teacher</option>
+                <option value="Staff">Staff</option>
+                <option value="Parent">Parent (Student Guardian)</option>
+              </select>
+            </div>
+          </div>
+          <!-- Parent Student Link (Shown only when Role = Parent) -->
+          <div id="reg-parent-student-wrap" class="hidden">
+            <label for="reg-student-id" class="block text-xs font-bold text-slate-700 mb-1">Select Your Student / Child</label>
+            <select id="reg-student-id" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 outline-none text-sm font-semibold"></select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="reg-password" data-i18n="lblPassword" class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+              <div class="relative">
+                <input id="reg-password" type="password" minlength="4" placeholder="Min 4 chars" class="w-full px-4 py-2.5 pr-14 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-blue-600 outline-none text-sm transition" required />
+                <button type="button" data-toggle-pwd="reg-password" class="toggle-pwd-btn absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-500 hover:text-navy-900 px-1.5 py-1">Show</button>
+              </div>
+            </div>
+            <div>
+              <label for="reg-confirm" data-i18n="lblConfirmPwd" class="block text-xs font-bold text-slate-700 mb-1">Confirm Password</label>
+              <input id="reg-confirm" type="password" minlength="4" placeholder="Re-enter" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-blue-600 outline-none text-sm transition" required />
+            </div>
+          </div>
+          <div id="reg-error-msg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2 text-center"></div>
+          <div id="reg-success-msg" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-center"></div>
+          <button type="submit" data-i18n="btnCreateAccount" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition active:scale-[0.99]">Create Account</button>
+          <p class="text-[10px] text-slate-400 text-center">Salted SHA-256 Hashing • 5-Attempt Lockout • 15-Min Auto-Lock</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div class="min-h-screen flex flex-col">
+    <!-- TOP HEADER BAR -->
+    <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur-md text-white shadow-lg border-b border-white/10">
+      <div class="px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="btn-mobile-menu" type="button" class="lg:hidden p-2 rounded-xl hover:bg-white/10 text-white transition" aria-label="Toggle Menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="w-10 h-11 shrink-0 drop-shadow-md">
+            <svg class="w-10 h-11"><use href="#aksonesavanh-crest"/></svg>
+          </div>
+          <div class="min-w-0 leading-tight">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Aksonesavanh School</h1>
+            <p class="text-[11px] sm:text-xs text-[#9ca3c4] font-medium truncate">ໂຮງຮຽນ ອັກສອນສະຫວັນ</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center bg-white/10 border border-white/15 rounded-xl p-0.5 text-[11px] font-bold">
+            <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-lg transition bg-white text-navy-900 shadow-sm">EN</button>
+            <button type="button" data-lang="th" class="lang-btn px-2 py-1 rounded-lg transition text-slate-200 hover:text-white">ไทย</button>
+            <button type="button" data-lang="lo" class="lang-btn px-2 py-1 rounded-lg transition text-slate-200 hover:text-white">ລາວ</button>
+          </div>
+          <div class="hidden xl:block text-right leading-tight px-2 border-r border-white/15">
+            <div id="header-date" class="text-xs font-bold text-white">--</div>
+            <div id="header-time" class="text-[11px] text-slate-300 tabular-nums">--:--:--</div>
+          </div>
+          <div id="header-user-badge" class="hidden sm:flex items-center gap-2 bg-white/10 border border-white/15 rounded-xl px-2.5 py-1.5">
+            <div id="header-user-avatar" class="w-7 h-7 rounded-lg bg-[#9ca3c4] text-navy-950 flex items-center justify-center text-xs font-extrabold shadow-sm">A</div>
+            <div class="leading-tight">
+              <div id="header-user-name" class="text-[11px] font-bold text-white max-w-[110px] truncate">Admin</div>
+          <button id="btn-install-app" type="button" title="Install App (Android / iOS / Desktop)" class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-sm transition flex items-center gap-1.5">
+            <span>📲</span><span class="hidden md:inline">Install App</span>
+          </button>
+          <button id="btn-open-change-pin" type="button" title="Change Password" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition">🔑</button>
+          <button id="btn-lock-app" type="button" title="Log Out" class="px-3 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-xs font-bold text-white shadow-sm transition flex items-center gap-1.5">
+            <span>🚪</span><span class="hidden md:inline" data-i18n="btnLogout">Log Out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- BODY WRAPPER -->
+    <div class="flex-1 flex relative">
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-navy-950/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+      <!-- SIDEBAR NAVIGATION -->
+      <aside id="app-sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-64 bg-gradient-to-b from-navy-900 to-navy-950 text-white flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 border-r border-white/10 shadow-xl">
+        <div class="p-3.5 overflow-y-auto custom-scrollbar">
+          <div class="flex items-center gap-2.5 px-3 py-2.5 mb-3 rounded-2xl bg-white/5 border border-white/10">
+            <svg class="w-8 h-9 shrink-0"><use href="#aksonesavanh-crest"/></svg>
+            <div class="leading-tight min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">Aksonesavanh</div>
+              <div class="text-[10px] text-[#9ca3c4] truncate">School Portal</div>
+            </div>
+          </div>
+
+          <nav class="space-y-1">
+            <div class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Main Menu</div>
+            <button data-view="dashboard" class="nav-btn nav-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+              <span class="text-base">📊</span><span data-i18n="navDashboard">KPI Dashboard</span>
+            </button>
+            <button data-view="classrooms" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-white/10 hover:text-white">
+              <span class="text-base">🏫</span><span data-i18n="navClassrooms">Classrooms</span>
+            </button>
+            <button data-view="student-attendance" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-white/10 hover:text-white">
+              <span class="text-base">🎓</span><span data-i18n="navStudentAtt">Student Attendance</span>
+            </button>
+            <button data-view="teacher-attendance" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-white/10 hover:text-white">
+              <span class="text-base">🧑‍🏫</span><span data-i18n="navTeacherAtt">Teacher Attendance</span>
+            </button>
+            <button data-view="admin-attendance" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-white/10 hover:text-white">
+              <span class="text-base">🏢</span><span data-i18n="navAdminAtt">Admin Attendance</span>
+            </button>
+            <button data-view="grades" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-white/10 hover:text-white">
+              <span class="text-base">📝</span><span data-i18n="navGrades">Students & Grades</span>
+            </button>
+            <button data-view="subjects" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-white/10 hover:text-white">
+              <span class="text-base">📚</span><span data-i18n="navSubjects">Subjects</span>
+            </button>
+            <button data-view="payroll" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-white/10 hover:text-white">
+              <span class="text-base">💰</span><span data-i18n="navPayroll">Payroll (LAK)</span>
+            </button>
+            <button id="nav-btn-approvals" data-view="approvals" class="nav-btn hidden w-full items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-white/10 hover:text-white">
+              <span class="flex items-center gap-3"><span class="text-base">🛡️</span><span data-i18n="navApprovals">User Approvals</span></span>
+              <span id="pending-users-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-navy-950 shadow-sm">0</span>
+            </button>
+
+            <div class="pt-4 mt-4 border-t border-white/10 space-y-2">
+              <div class="px-3 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Smart Check-In</div>
+              <button id="btn-nav-face-scan" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500/25 to-teal-500/20 hover:from-emerald-500/35 hover:to-teal-500/30 text-emerald-200 border border-emerald-400/30 transition">
+                <span class="text-base">📸</span><span data-i18n="navFaceScan">Face Scan Attendance</span>
+              </button>
+              <button id="btn-nav-qr-scan" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-500/25 to-blue-500/20 hover:from-sky-500/35 hover:to-blue-500/30 text-sky-200 border border-sky-400/30 transition">
+                <span class="text-base">📱</span><span data-i18n="navQRScan">Scan QR Attendance</span>
+              </button>
+              <button id="btn-nav-qr-cards" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
+                <span class="text-base">🪪</span><span data-i18n="navQRCards">QR ID Cards</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+
+        <div class="p-3.5 border-t border-white/10 space-y-2.5 bg-navy-950/60">
+          <div class="flex items-center justify-between text-[11px] text-slate-300 px-1">
+            <span class="font-medium">Late Threshold</span>
+            <input id="late-threshold-input" type="time" value="08:30" class="bg-navy-800 text-white rounded-lg px-2 py-1 text-[11px] border border-white/15 outline-none" />
+          </div>
+          <button id="btn-sidebar-install-app" type="button" class="w-full py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-200 border border-emerald-400/30 text-xs font-bold transition">
+            📲 Install App (Android / iOS / PC)
+          </button>
+          <button id="btn-reset-demo" type="button" data-i18n="btnResetDemo" class="w-full py-2 rounded-xl bg-white/5 hover:bg-rose-600/80 text-slate-300 hover:text-white text-xs font-semibold border border-white/10 transition">
+            ↺ Reset Demo Data
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden max-w-full">
+
+        <!-- 1. KPI DASHBOARD -->
+        <section id="view-dashboard" class="app-view fade-in space-y-6">
+          <!-- Pending Approval Alert Banner (Admin Only) -->
+          <div id="dash-pending-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">⏳</div>
+              <div>
+                <h4 class="text-sm font-extrabold text-amber-900">Pending Account Approvals</h4>
+                <p id="dash-pending-banner-text" class="text-xs text-amber-700 font-medium">There are new accounts waiting for your review.</p>
+              </div>
+            </div>
+            <button type="button" onclick="switchView('approvals')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-950 text-xs font-extrabold shadow-sm transition">Review Requests</button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 data-i18n="dashTitle" class="text-2xl font-extrabold text-navy-900 tracking-tight">Executive KPI Dashboard</h2>
+              <p data-i18n="dashSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Live overview of attendance, grades, classrooms, and monthly payroll (LAK)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="dash-classroom-filter" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-navy-900 shadow-card outline-none focus:border-blue-600"></select>
+              <button type="button" onclick="switchView('student-attendance')" data-i18n="btnMarkAtt" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-navy-900 to-blue-700 hover:from-navy-800 hover:to-blue-600 text-white text-xs font-bold shadow-md transition">+ Mark Attendance</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <div class="kpi-card bg-white p-5 rounded-2xl border border-slate-200/80 shadow-card relative overflow-hidden">
+              <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 to-indigo-500"></div>
+              <div class="flex items-start justify-between">
+                <div>
+                  <p data-i18n="kpiTotalStudents" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Students</p>
+                  <p id="kpi-total-students" class="text-3xl font-extrabold text-navy-900 mt-2 tabular-nums">0</p>
+                  <p id="kpi-total-classrooms" class="text-xs font-semibold text-indigo-600 mt-1.5">0 Classrooms</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-blue-500/25">🎓</div>
+              </div>
+            </div>
+
+            <div class="kpi-card bg-white p-5 rounded-2xl border border-slate-200/80 shadow-card relative overflow-hidden">
+              <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+              <div class="flex items-start justify-between">
+                <div>
+                  <p data-i18n="kpiStuAtt" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Student Attendance</p>
+                  <p id="kpi-student-att" class="text-3xl font-extrabold text-navy-900 mt-2 tabular-nums">0%</p>
+                  <p id="kpi-student-att-sub" class="text-xs font-semibold text-emerald-600 mt-1.5">0 / 0 Present</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-emerald-500/25">✅</div>
+              </div>
+            </div>
+
+            <div class="kpi-card bg-white p-5 rounded-2xl border border-slate-200/80 shadow-card relative overflow-hidden">
+              <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-500 to-cyan-500"></div>
+              <div class="flex items-start justify-between">
+                <div>
+                  <p data-i18n="kpiTchAtt" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Teacher Attendance</p>
+                  <p id="kpi-teacher-att" class="text-3xl font-extrabold text-navy-900 mt-2 tabular-nums">0%</p>
+                  <p id="kpi-teacher-att-sub" class="text-xs font-semibold text-sky-600 mt-1.5">0 / 0 Present</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-sky-500/25">🧑‍🏫</div>
+              </div>
+            </div>
+
+            <div class="kpi-card bg-white p-5 rounded-2xl border border-slate-200/80 shadow-card relative overflow-hidden">
+              <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-navy-900 to-blue-700"></div>
+              <div class="flex items-start justify-between">
+                <div>
+                  <p data-i18n="kpiPayroll" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Monthly Payroll (LAK)</p>
+                  <p id="kpi-payroll-total" class="text-2xl font-extrabold text-navy-900 mt-2 tabular-nums">0 ₭</p>
+                  <p id="kpi-payroll-sub" class="text-xs font-semibold text-blue-700 mt-1.5">Teachers & Admin</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-navy-900 to-blue-700 text-white flex items-center justify-center text-2xl shadow-lg shadow-navy-900/25">💰</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-card">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-extrabold text-navy-900">Attendance Overview</h3>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Live</span>
+              </div>
+              <div class="h-64"><canvas id="chart-attendance"></canvas></div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-card">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-extrabold text-navy-900">Classroom Student Distribution</h3>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Enrolled</span>
+              </div>
+              <div class="h-64"><canvas id="chart-classrooms"></canvas></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-extrabold text-navy-900">Recent Activity Log</h3>
+              <span class="text-xs text-slate-400 font-medium">Latest updates</span>
+            </div>
+            <div id="recent-activity-list" class="divide-y divide-slate-100 text-sm"></div>
+          </div>
+        </section>
+
+        <!-- 2. CLASSROOMS -->
+        <section id="view-classrooms" class="app-view hidden fade-in space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 data-i18n="navClassrooms" class="text-2xl font-extrabold text-navy-900 tracking-tight">Classrooms</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Add, edit, and assign homeroom teachers to classrooms</p>
+            </div>
+            <button id="btn-add-classroom" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-navy-900 to-blue-700 hover:from-navy-800 hover:to-blue-600 text-white text-xs font-bold shadow-md transition">+ Add Classroom</button>
+          </div>
+          <div id="classrooms-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- 3. STUDENT ATTENDANCE -->
+        <section id="view-student-attendance" class="app-view hidden fade-in space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 data-i18n="navStudentAtt" class="text-2xl font-extrabold text-navy-900 tracking-tight">Student Attendance</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Mark daily attendance manually or with QR / Face Scan</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="printStudentAttendance()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-navy-900 text-xs font-bold hover:bg-slate-50 shadow-sm transition">🖨 Print Attendance</button>
+              <button type="button" onclick="openFaceScannerModal('student')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">📸 Face Scan</button>
+              <button type="button" onclick="openQRScannerModal('student')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">📱 QR Scan</button>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-card flex flex-wrap gap-3 items-center">
+            <input id="stu-att-date" type="date" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold outline-none focus:border-blue-600" />
+            <select id="stu-att-classroom" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold outline-none focus:border-blue-600"></select>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3.5">Student</th>
+                  <th class="px-5 py-3.5">Classroom</th>
+                  <th class="px-5 py-3.5">Status</th>
+                  <th class="px-5 py-3.5">Check-In</th>
+                  <th class="px-5 py-3.5">Photo</th>
+                  <th class="px-5 py-3.5">Remark</th>
+                  <th class="px-5 py-3.5 text-right">QR ID</th>
+                </tr>
+              </thead>
+              <tbody id="stu-att-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. TEACHER ATTENDANCE -->
+        <section id="view-teacher-attendance" class="app-view hidden fade-in space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 data-i18n="navTeacherAtt" class="text-2xl font-extrabold text-navy-900 tracking-tight">Teacher Attendance</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Track teacher check-ins and homeroom assignments</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openFaceScannerModal('teacher')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">📸 Face Scan</button>
+              <button type="button" onclick="openQRScannerModal('teacher')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">📱 QR Scan</button>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-card flex flex-wrap gap-3 items-center">
+            <input id="tch-att-date" type="date" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold outline-none focus:border-blue-600" />
+            <select id="tch-att-dept" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold outline-none focus:border-blue-600">
+              <option value="All">All Departments</option>
+              <option value="Primary">Primary</option>
+              <option value="Kindergarten">Kindergarten</option>
+              <option value="Languages">Languages</option>
+              <option value="Science">Science</option>
+            </select>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3.5">Teacher</th>
+                  <th class="px-5 py-3.5">Department / Homeroom</th>
+                  <th class="px-5 py-3.5">Status</th>
+                  <th class="px-5 py-3.5">Check-In</th>
+                  <th class="px-5 py-3.5">Photo</th>
+                  <th class="px-5 py-3.5 text-right">QR ID</th>
+                </tr>
+              </thead>
+              <tbody id="tch-att-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. ADMIN STAFF ATTENDANCE -->
+        <section id="view-admin-attendance" class="app-view hidden fade-in space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 data-i18n="navAdminAtt" class="text-2xl font-extrabold text-navy-900 tracking-tight">Admin Staff Attendance</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Track administrative staff attendance and shifts</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openFaceScannerModal('admin')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">📸 Face Scan</button>
+              <button type="button" onclick="openQRScannerModal('admin')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">📱 QR Scan</button>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-card flex flex-wrap gap-3 items-center">
+            <input id="adm-att-date" type="date" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold outline-none focus:border-blue-600" />
+            <select id="adm-att-role" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold outline-none focus:border-blue-600">
+              <option value="All">All Roles</option>
+              <option value="Registrar">Registrar</option>
+              <option value="Accountant">Accountant</option>
+              <option value="HR">HR</option>
+              <option value="IT Support">IT Support</option>
+            </select>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3.5">Staff Member</th>
+                  <th class="px-5 py-3.5">Role</th>
+                  <th class="px-5 py-3.5">Status</th>
+                  <th class="px-5 py-3.5">Check-In</th>
+                  <th class="px-5 py-3.5">Photo</th>
+                  <th class="px-5 py-3.5 text-right">QR ID</th>
+                </tr>
+              </thead>
+              <tbody id="adm-att-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. STUDENTS & GRADES -->
+        <section id="view-grades" class="app-view hidden fade-in space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 data-i18n="navGrades" class="text-2xl font-extrabold text-navy-900 tracking-tight">Students & Grades</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Manage student roster, transfer classrooms, and update scores</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-add-student" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-navy-900 to-blue-700 hover:from-navy-800 hover:to-blue-600 text-white text-xs font-bold shadow-md transition">+ Add Student</button>
+              <button type="button" onclick="printStudentGrades()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-navy-900 text-xs font-bold hover:bg-slate-50 shadow-sm transition">🖨 Print Grades</button>
+              <button id="btn-export-grades" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-navy-900 text-xs font-bold hover:bg-slate-50 shadow-sm transition">⬇ Export CSV</button>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-card flex flex-wrap gap-3 items-center">
+            <select id="grades-classroom-filter" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold outline-none focus:border-blue-600"></select>
+            <input id="grades-search" type="text" placeholder="Search student name or ID..." class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs w-64 outline-none focus:bg-white focus:border-blue-600" />
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3.5">Student</th>
+                  <th class="px-5 py-3.5">Classroom</th>
+                  <th class="px-5 py-3.5">Math (30%)</th>
+                  <th class="px-5 py-3.5">English (30%)</th>
+                  <th class="px-5 py-3.5">Lao (20%)</th>
+                  <th class="px-5 py-3.5">Science (20%)</th>
+                  <th class="px-5 py-3.5">Avg / Grade</th>
+                  <th class="px-5 py-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="grades-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. SUBJECTS -->
+        <section id="view-subjects" class="app-view hidden fade-in space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 data-i18n="navSubjects" class="text-2xl font-extrabold text-navy-900 tracking-tight">Subjects</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Manage curriculum subjects linked to classrooms</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="subjects-classroom-filter" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold shadow-sm"></select>
+              <button id="btn-add-subject" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-navy-900 to-blue-700 hover:from-navy-800 hover:to-blue-600 text-white text-xs font-bold shadow-md transition">+ Add Subject</button>
+            </div>
+          </div>
+          <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- 8. PAYROLL (LAK) -->
+        <section id="view-payroll" class="app-view hidden fade-in space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 data-i18n="navPayroll" class="text-2xl font-extrabold text-navy-900 tracking-tight">Payroll (LAK)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Calculate net salaries in Lao Kip (₭), toggle payment status, and print payslips</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="payroll-month" type="month" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold shadow-sm" />
+              <select id="payroll-filter-type" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold shadow-sm">
+                <option value="All">All Staff</option>
+                <option value="teacher">Teachers</option>
+                <option value="admin">Admin Staff</option>
+              </select>
+              <button id="btn-export-payroll" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-navy-900 text-xs font-bold hover:bg-slate-50 shadow-sm transition">⬇ Export CSV</button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3.5">Employee</th>
+                  <th class="px-5 py-3.5">Role</th>
+                  <th class="px-5 py-3.5">Base Salary (₭)</th>
+                  <th class="px-5 py-3.5">Allowances (₭)</th>
+                  <th class="px-5 py-3.5">Deductions (₭)</th>
+                  <th class="px-5 py-3.5">Net Pay (₭)</th>
+                  <th class="px-5 py-3.5">Status</th>
+                  <th class="px-5 py-3.5 text-right">Payslip</th>
+                </tr>
+              </thead>
+              <tbody id="payroll-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 9. USER APPROVALS (ADMIN ONLY) -->
+        <section id="view-approvals" class="app-view hidden fade-in space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 data-i18n="navApprovals" class="text-2xl font-extrabold text-navy-900 tracking-tight">User Approvals</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Review, approve, or reject newly created school POS accounts</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <button id="btn-admin-add-parent" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-navy-900 to-blue-700 hover:from-navy-800 hover:to-blue-600 text-white text-xs font-bold shadow-md transition">+ Create Parent Account</button>
+              <span id="approvals-summary-pill" class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">0 Pending</span>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3.5">Full Name</th>
+                  <th class="px-5 py-3.5">Username / Email</th>
+                  <th class="px-5 py-3.5">Role</th>
+                  <th class="px-5 py-3.5">Created Date</th>
+                  <th class="px-5 py-3.5">Status</th>
+                  <th class="px-5 py-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="approvals-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: QR SCAN -->
+  <div id="modal-qr-scan" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200 fade-in">
+      <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">📱 QR Code Attendance Scanner</h3>
+        <button type="button" onclick="closeQRScannerModal()" class="text-2xl leading-none text-slate-300 hover:text-white">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div id="qr-reader" class="bg-slate-900 rounded-2xl min-h-[180px] overflow-hidden flex flex-col items-center justify-center text-center text-slate-300 p-4 border-2 border-dashed border-sky-400/60">
+          <span class="text-4xl mb-2">📷</span>
+          <p class="text-xs font-semibold">Camera scanner ready (or use instant manual scan below)</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Simulate / Manual QR Scan</label>
+          <select id="qr-simulate-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm mb-3 outline-none focus:border-sky-600"></select>
+          <button id="btn-qr-simulate-submit" type="button" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-md transition">Scan & Log Attendance</button>
+        </div>
+        <div id="qr-scan-result" class="hidden text-xs font-semibold rounded-xl px-3.5 py-2.5 text-center bg-emerald-50 text-emerald-700 border border-emerald-200"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FACE SCAN & PHOTO CAPTURE -->
+  <div id="modal-face-scan" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200 fade-in">
+      <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">📸 Face Scan & Photo Capture</h3>
+        <button type="button" onclick="closeFaceScannerModal()" class="text-2xl leading-none text-slate-300 hover:text-white">&times;</button>
+      </div>
+      <div class="p-6 space-y-3.5">
+        <select id="face-person-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-emerald-600"></select>
+        <div class="relative bg-slate-900 rounded-2xl overflow-hidden h-56 flex items-center justify-center shadow-inner">
+          <video id="face-video" autoplay playsinline class="w-full h-full object-cover"></video>
+          <canvas id="face-canvas" class="hidden"></canvas>
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="w-32 h-44 rounded-full border-4 border-emerald-400/85 shadow-[0_0_0_999px_rgba(6,18,41,0.45)]"></div>
+          </div>
+          <p id="face-camera-status" class="absolute bottom-2.5 text-[11px] font-semibold text-white bg-navy-950/70 px-3 py-1 rounded-full">Position face inside oval</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-face-capture" type="button" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition">Take Photo & Mark</button>
+          <label class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold text-center cursor-pointer border border-slate-300 transition">
+            Upload Photo
+            <input id="face-upload-input" type="file" accept="image/*" capture="user" class="hidden" />
+          </label>
+        </div>
+        <div id="face-scan-result" class="hidden text-xs font-semibold rounded-xl px-3.5 py-2.5 text-center bg-emerald-50 text-emerald-700 border border-emerald-200"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QR ID CARDS -->
+  <div id="modal-qr-cards" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl max-h-[90vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col fade-in">
+      <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">🪪 School QR ID Cards</h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="printSection('qr-cards-grid')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-navy-900 text-xs font-extrabold transition">🖨 Print All</button>
+          <button type="button" onclick="closeModal('modal-qr-cards')" class="text-2xl leading-none text-slate-300 hover:text-white">&times;</button>
+        </div>
+      </div>
+      <div class="p-4 border-b border-slate-200 flex flex-wrap gap-2.5 bg-slate-50">
+        <select id="qr-cards-role-filter" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+          <option value="All">All Roles</option>
+          <option value="student">Students</option>
+          <option value="teacher">Teachers</option>
+          <option value="admin">Admin Staff</option>
+        </select>
+        <select id="qr-cards-classroom-filter" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
+      </div>
+      <div id="qr-cards-grid" class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto custom-scrollbar"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE PASSWORD -->
+  <div id="modal-change-pin" class="fixed inset-0 z-[105] hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden fade-in">
+      <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">🔑 Change Password</h3>
+        <button type="button" onclick="closeModal('modal-change-pin')" class="text-2xl leading-none text-slate-300 hover:text-white">&times;</button>
+      </div>
+      <form id="change-pin-form" class="p-6 space-y-3.5">
+        <input id="pin-current" type="password" placeholder="Current Password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" required />
+        <input id="pin-new" type="password" minlength="4" placeholder="New Password (min 4 chars)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" required />
+        <input id="pin-confirm" type="password" minlength="4" placeholder="Confirm New Password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" required />
+        <div id="change-pin-msg" class="hidden text-xs font-semibold rounded-xl px-3 py-2 text-center"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-md transition">Save New Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CLASSROOM FORM -->
+  <div id="modal-classroom" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden fade-in">
+      <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="modal-classroom-title" class="text-sm font-extrabold">Add Classroom</h3>
+        <button type="button" onclick="closeModal('modal-classroom')" class="text-2xl leading-none text-slate-300 hover:text-white">&times;</button>
+      </div>
+      <form id="classroom-form" class="p-6 space-y-3.5">
+        <input id="cls-id" type="hidden" />
+        <input id="cls-name" type="text" placeholder="Classroom Name (e.g. Grade 4-A)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" required />
+        <input id="cls-room" type="text" placeholder="Room Number (e.g. B-204)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" required />
+        <input id="cls-teacher" type="text" placeholder="Homeroom Teacher" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-md transition">Save Classroom</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: STUDENT FORM -->
+  <div id="modal-student" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden fade-in">
+      <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Add Student</h3>
+        <button type="button" onclick="closeModal('modal-student')" class="text-2xl leading-none text-slate-300 hover:text-white">&times;</button>
+      </div>
+      <form id="student-form" class="p-6 space-y-3.5">
+        <input id="stu-name" type="text" placeholder="Full Name" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" required />
+        <select id="stu-classroom" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600"></select>
+        <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-md transition">Save Student</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SUBJECT FORM -->
+  <div id="modal-subject" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden fade-in">
+      <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="modal-subject-title" class="text-sm font-extrabold">Add Subject</h3>
+        <button type="button" onclick="closeModal('modal-subject')" class="text-2xl leading-none text-slate-300 hover:text-white">&times;</button>
+      </div>
+      <form id="subject-form" class="p-6 space-y-3.5">
+        <input id="sub-id" type="hidden" />
+        <input id="sub-name" type="text" placeholder="Subject Name (e.g. Mathematics)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" required />
+        <input id="sub-code" type="text" placeholder="Code (e.g. MATH-101)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" required />
+        <select id="sub-classroom" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600"></select>
+        <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-md transition">Save Subject</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PAYSLIP -->
+  <div id="modal-payslip" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden fade-in">
+      <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">📄 Official Payslip</h3>
+        <button type="button" onclick="closeModal('modal-payslip')" class="text-2xl leading-none text-slate-300 hover:text-white">&times;</button>
+      </div>
+  <!-- MODAL: INSTALL APP (ANDROID / IOS / DESKTOP) -->
+  <div id="modal-install-app" class="fixed inset-0 z-[110] hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200 fade-in">
+      <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-7 h-8"><use href="#aksonesavanh-crest"/></svg>
+          <div>
+            <h3 class="text-sm font-extrabold">Install Aksonesavanh App</h3>
+            <p class="text-[10px] text-[#9ca3c4]">Android • iOS • Windows • macOS</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-install-app')" class="text-2xl leading-none text-slate-300 hover:text-white">&times;</button>
+      </div>
+      <div class="p-6 space-y-4 text-xs text-slate-700">
+        <button id="btn-pwa-prompt-trigger" type="button" class="hidden w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-bold shadow-md transition">
+          ⬇️ Download &amp; Install Now
+        </button>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-extrabold text-navy-900">🤖 Android (Chrome / Edge)</div>
+          <p>Tap the <strong>⋮ Menu</strong> button at top-right, then tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-extrabold text-navy-900">🍎 iOS (iPhone / iPad — Safari)</div>
+          <p>Tap the <strong>Share (↑)</strong> icon at the bottom of Safari, scroll down, and tap <strong>Add to Home Screen</strong>.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-extrabold text-navy-900">💻 Desktop (Chrome / Edge)</div>
+          <p>Click the <strong>Install icon (⊕)</strong> in the right side of the browser address bar to install as a standalone app.</p>
+        </div>
+
+        <button type="button" onclick="closeModal('modal-install-app')" class="w-full py-2.5 rounded-xl border border-slate-300 font-bold text-navy-900 hover:bg-slate-50 transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT AREA -->
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. MULTI-LANGUAGE (EN / TH / LO)
+    // =========================================================================
+    const LANG_KEY = 'aksonesavanh_lang';
+    const I18N = {
+      en: {
+        authSubtitle: 'Unified Smart School Management System with QR & Face Scan Attendance, Classroom Grading, KPI Analytics, and LAK Payroll.',
+        tabLogin: 'Log In',
+        tabRegister: 'Create Account',
+        lblEmailUser: 'Email or Username',
+        lblPassword: 'Password',
+        lblConfirmPwd: 'Confirm Password',
+        lblFullName: 'Full Name',
+        lblRole: 'Role',
+        lblRemember: 'Remember me',
+        btnLogin: 'Log In',
+        btnCreateAccount: 'Create Account',
+        btnLogout: 'Log Out',
+        navDashboard: 'KPI Dashboard',
+        navClassrooms: 'Classrooms',
+        navStudentAtt: 'Student Attendance',
+        navTeacherAtt: 'Teacher Attendance',
+        navAdminAtt: 'Admin Attendance',
+        navGrades: 'Students & Grades',
+        navSubjects: 'Subjects',
+        navPayroll: 'Payroll (LAK)',
+        navApprovals: 'User Approvals',
+        navFaceScan: 'Face Scan Attendance',
+        navQRScan: 'Scan QR Attendance',
+        navQRCards: 'QR ID Cards',
+        btnResetDemo: '↺ Reset Demo Data',
+        dashTitle: 'Executive KPI Dashboard',
+        dashSubtitle: 'Live overview of attendance, grades, classrooms, and monthly payroll (LAK)',
+        btnMarkAtt: '+ Mark Attendance',
+        kpiTotalStudents: 'Total Students',
+        kpiStuAtt: 'Student Attendance',
+        kpiTchAtt: 'Teacher Attendance',
+        kpiPayroll: 'Monthly Payroll (LAK)'
+      },
+      th: {
+        authSubtitle: 'ระบบบริหารโรงเรียนอัจฉริยะครบวงจร พร้อมสแกน QR / ใบหน้า จัดการห้องเรียน เกรดเฉลี่ย KPI และเงินเดือน (LAK)',
+        tabLogin: 'เข้าสู่ระบบ',
+        tabRegister: 'สร้างบัญชีใหม่',
+        lblEmailUser: 'อีเมลหรือชื่อผู้ใช้',
+        lblPassword: 'รหัสผ่าน',
+        lblConfirmPwd: 'ยืนยันรหัสผ่าน',
+        lblFullName: 'ชื่อ-นามสกุล',
+        lblRole: 'บทบาท',
+        lblRemember: 'จดจำการเข้าสู่ระบบ',
+        btnLogin: 'เข้าสู่ระบบ',
+        btnCreateAccount: 'สร้างบัญชี',
+        btnLogout: 'ออกจากระบบ',
+        navDashboard: 'แดชบอร์ด KPI',
+        navClassrooms: 'ห้องเรียน',
+        navStudentAtt: 'เช็คชื่อนักเรียน',
+        navTeacherAtt: 'เช็คชื่อครู',
+        navAdminAtt: 'เช็คชื่อฝ่ายบริหาร',
+        navGrades: 'นักเรียน & เกรด',
+        navSubjects: 'รายวิชา',
+        navPayroll: 'เงินเดือน (LAK)',
+        navApprovals: 'อนุมัติผู้ใช้',
+        navFaceScan: 'สแกนใบหน้าเช็คชื่อ',
+        navQRScan: 'สแกน QR เช็คชื่อ',
+        navQRCards: 'บัตร QR ID',
+        btnResetDemo: '↺ รีเซ็ตข้อมูลตัวอย่าง',
+        dashTitle: 'แดชบอร์ดผู้บริหาร KPI',
+        dashSubtitle: 'ภาพรวมการเข้าเรียน เกรดเฉลี่ย ห้องเรียน และเงินเดือน (LAK)',
+        btnMarkAtt: '+ เช็คชื่อ',
+        kpiTotalStudents: 'นักเรียนทั้งหมด',
+        kpiStuAtt: 'การเข้าเรียนนักเรียน',
+        kpiTchAtt: 'การมาทำงานของครู',
+        kpiPayroll: 'เงินเดือนประจำเดือน (LAK)'
+      },
+      lo: {
+        authSubtitle: 'ລະບົບບໍລິຫານໂຮງຮຽນອັດສະລິຍະຄົບວົງຈອນ ພ້ອມສະແກນ QR / ໃບໜ້າ, ຈັດການຫ້ອງຮຽນ, ຄະແນນ, KPI ແລະ ເງິນເດືອນ (LAK)',
+        tabLogin: 'ເຂົ້າສູ່ລະບົບ',
+        tabRegister: 'ສ້າງບັນຊີໃໝ່',
+        lblEmailUser: 'ອີເມວ ຫຼື ຊື່ຜູ້ໃຊ້',
+        lblPassword: 'ລະຫັດຜ່ານ',
+        lblConfirmPwd: 'ຢືນຢັນລະຫັດຜ່ານ',
+        lblFullName: 'ຊື່ ແລະ ນາມສະກຸນ',
+        lblRole: 'ບົດບາດ',
+        lblRemember: 'ຈົດຈຳການເຂົ້າສູ່ລະບົບ',
+        btnLogin: 'ເຂົ້າສູ່ລະບົບ',
+        btnCreateAccount: 'ສ້າງບັນຊີ',
+        btnLogout: 'ອອກຈາກລະບົບ',
+        navDashboard: 'ໜ້າຫຼັກ KPI',
+        navClassrooms: 'ຫ້ອງຮຽນ',
+        navStudentAtt: 'ການເຂົ້າຮຽນນັກຮຽນ',
+        navTeacherAtt: 'ການມາສອນຂອງຄູ',
+        navAdminAtt: 'ການມາວຽກຝ່າຍບໍລິຫານ',
+        navGrades: 'ນັກຮຽນ & ຄະແນນ',
+        navSubjects: 'ວິຊາຮຽນ',
+        navPayroll: 'ເງິນເດືອນ (LAK)',
+        navApprovals: 'ອະນຸມັດຜູ້ໃຊ້',
+        navFaceScan: 'ສະແກນໃບໜ້າເຂົ້າຮຽນ',
+        navQRScan: 'ສະແກນ QR ເຂົ້າຮຽນ',
+        navQRCards: 'ບັດ QR ID',
+        btnResetDemo: '↺ ຣີເຊັດຂໍ້ມູນຕົວຢ່າງ',
+        dashTitle: 'ແຜງຄວບຄຸມ KPI ຜູ້ບໍລິຫານ',
+        dashSubtitle: 'ພາບລວມການເຂົ້າຮຽນ, ຄະແນນ, ຫ້ອງຮຽນ ແລະ ເງິນເດືອນ (LAK)',
+        btnMarkAtt: '+ ບັນທຶກການເຂົ້າຮຽນ',
+        kpiTotalStudents: 'ນັກຮຽນທັງໝົດ',
+        kpiStuAtt: 'ການເຂົ້າຮຽນນັກຮຽນ',
+        kpiTchAtt: 'ການມາວຽກຂອງຄູ',
+        kpiPayroll: 'ເງິນເດືອນປະຈຳເດືອນ (LAK)'
+      }
+    };
+
+    let currentLang = localStorage.getItem(LANG_KEY) || 'en';
+    function setLanguage(lang) {
+      if (!I18N[lang]) lang = 'en';
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang;
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === lang;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-navy-900', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-200', !active);
+        btn.classList.toggle('text-white/80', !active);
+      });
+    }
+
+    // =========================================================================
+    // 2. DATA STORE & SEED DATA (localStorage)
+    // =========================================================================
+    const DB_KEY = 'aksonesavanh_school_db_v4';
+    const TODAY = new Date().toISOString().slice(0, 10);
+    const CUR_MONTH = TODAY.slice(0, 7);
+
+    function createSeedData() {
+      return {
+        classrooms: [
+          { id: 'CLS-K1A', name: 'K1-A', room: 'A-101', teacher: 'Ms. Somphone Keo' },
+          { id: 'CLS-G1A', name: 'Grade 1-A', room: 'B-102', teacher: 'Mr. Bounmy Vong' },
+          { id: 'CLS-G2A', name: 'Grade 2-A', room: 'B-201', teacher: 'Ms. Davanh Phom' },
+          { id: 'CLS-G3A', name: 'Grade 3-A', room: 'C-301', teacher: 'Mr. Anousone S.' }
+        ],
+        students: [
+          { id: 'STU-001', name: 'Souliya Chanthavong', classroomId: 'CLS-G1A', scores: { math: 92, eng: 88, lao: 90, sci: 85 } },
+          { id: 'STU-002', name: 'Noy Phommachanh', classroomId: 'CLS-G1A', scores: { math: 78, eng: 84, lao: 89, sci: 80 } },
+          { id: 'STU-003', name: 'Khamla Vongsa', classroomId: 'CLS-G2A', scores: { math: 95, eng: 91, lao: 94, sci: 92 } },
+          { id: 'STU-004', name: 'Phetmany Sisavath', classroomId: 'CLS-G2A', scores: { math: 72, eng: 76, lao: 82, sci: 74 } },
+          { id: 'STU-005', name: 'Chansamone Xay', classroomId: 'CLS-G3A', scores: { math: 86, eng: 82, lao: 85, sci: 88 } },
+          { id: 'STU-006', name: 'Malina Inthavong', classroomId: 'CLS-K1A', scores: { math: 90, eng: 89, lao: 92, sci: 87 } }
+        ],
+        teachers: [
+          { id: 'TCH-001', name: 'Ms. Somphone Keo', dept: 'Kindergarten', homeroom: 'CLS-K1A', baseSalary: 4200000, allowance: 500000, deduction: 100000, paid: true },
+          { id: 'TCH-002', name: 'Mr. Bounmy Vong', dept: 'Primary', homeroom: 'CLS-G1A', baseSalary: 4500000, allowance: 600000, deduction: 150000, paid: true },
+          { id: 'TCH-003', name: 'Ms. Davanh Phom', dept: 'Languages', homeroom: 'CLS-G2A', baseSalary: 4800000, allowance: 550000, deduction: 120000, paid: false },
+          { id: 'TCH-004', name: 'Mr. Anousone S.', dept: 'Science', homeroom: 'CLS-G3A', baseSalary: 5000000, allowance: 700000, deduction: 150000, paid: true }
+        ],
+        admins: [
+          { id: 'ADM-001', name: 'Ms. Keota Lattanavong', role: 'Registrar', baseSalary: 4000000, allowance: 400000, deduction: 100000, paid: true },
+          { id: 'ADM-002', name: 'Mr. Vilay Sengmany', role: 'Accountant', baseSalary: 5200000, allowance: 600000, deduction: 200000, paid: false },
+          { id: 'ADM-003', name: 'Ms. Sengdao P.', role: 'HR', baseSalary: 4600000, allowance: 500000, deduction: 100000, paid: true }
+        ],
+        subjects: [
+          { id: 'SUB-1', name: 'Mathematics', code: 'MATH-101', classroomId: 'CLS-G1A' },
+          { id: 'SUB-2', name: 'English Language', code: 'ENG-101', classroomId: 'CLS-G1A' },
+          { id: 'SUB-3', name: 'Lao Literature', code: 'LAO-201', classroomId: 'CLS-G2A' },
+          { id: 'SUB-4', name: 'General Science', code: 'SCI-301', classroomId: 'CLS-G3A' }
+        ],
+        attendance: {
+          [TODAY]: {
+            'STU-001': { status: 'Present', checkIn: '08:05', remark: 'On time', photo: '' },
+            'STU-002': { status: 'Late', checkIn: '08:42', remark: 'Traffic', photo: '' },
+            'STU-003': { status: 'Present', checkIn: '07:58', remark: '', photo: '' },
+            'STU-004': { status: 'Absent', checkIn: '', remark: 'Sick leave', photo: '' },
+            'STU-005': { status: 'Present', checkIn: '08:12', remark: '', photo: '' },
+            'STU-006': { status: 'Present', checkIn: '08:15', remark: '', photo: '' },
+            'TCH-001': { status: 'Present', checkIn: '07:45', remark: '', photo: '' },
+            'TCH-002': { status: 'Present', checkIn: '07:50', remark: '', photo: '' },
+            'TCH-003': { status: 'Late', checkIn: '08:35', remark: '', photo: '' },
+            'TCH-004': { status: 'Present', checkIn: '07:40', remark: '', photo: '' },
+            'ADM-001': { status: 'Present', checkIn: '08:00', remark: '', photo: '' },
+            'ADM-002': { status: 'Present', checkIn: '08:10', remark: '', photo: '' },
+            'ADM-003': { status: 'Present', checkIn: '08:05', remark: '', photo: '' }
+          }
+        },
+        activity: [
+          { time: '08:05', text: 'System initialized with Aksonesavanh School data' },
+          { time: '08:12', text: 'Daily attendance tracking active for all classrooms' }
+        ]
+      };
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createSeedData();
+    }
+
+    let db = loadDB();
+    function saveDB() {
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    const fmtLAK = n => Number(n || 0).toLocaleString('en-US') + ' ₭';
+    const getClassroomName = id => db.classrooms.find(c => c.id === id)?.name || 'Unassigned';
+    const calcAverage = s => Math.round((s.math * 0.3 + s.eng * 0.3 + s.lao * 0.2 + s.sci * 0.2) * 10) / 10;
+    const letterGrade = avg => avg >= 90 ? 'A' : avg >= 80 ? 'B' : avg >= 70 ? 'C' : avg >= 60 ? 'D' : 'F';
+
+    let chartAttendance = null;
+    let chartClassrooms = null;
+
+    function statusBadgeClass(status) {
+      if (status === 'Present') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (status === 'Late') return 'bg-amber-50 text-amber-700 border-amber-200';
+      return 'bg-rose-50 text-rose-700 border-rose-200';
+    }
+
+    function openModal(id) {
+      document.getElementById(id)?.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+
+    function logActivity(text) {
+      const time = new Date().toTimeString().slice(0, 5);
+      if (!Array.isArray(db.activity)) db.activity = [];
+      db.activity.unshift({ time, text });
+      if (db.activity.length > 20) db.activity.pop();
+      saveDB();
+    }
+
+    function printSection(elementId) {
+      const el = document.getElementById(elementId);
+      const area = document.getElementById('print-area');
+      if (!el || !area) return;
+      area.innerHTML = el.innerHTML;
+      area.classList.remove('hidden');
+      window.print();
+      area.classList.add('hidden');
+    }
+
+    function applyRoleAccess() {
+      const isParent = currentUser?.role === 'Parent';
+      const isAdmin = currentUser?.role === 'Admin';
+      const allowedForParent = ['student-attendance', 'grades'];
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const view = btn.dataset.view;
+        if (view === 'approvals') {
+          btn.classList.toggle('hidden', !isAdmin);
+          btn.classList.toggle('flex', isAdmin);
+          return;
+        }
+        if (isParent) {
+          btn.classList.toggle('hidden', !allowedForParent.includes(view));
+        } else {
+          btn.classList.remove('hidden');
+        }
+      });
+    }
+
+    function switchView(view) {
+      document.querySelectorAll('.app-view').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('view-' + view)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.classList.toggle('nav-active', active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+      if (view === 'dashboard') renderDashboard();
+      else if (view === 'classrooms') renderClassrooms();
+      else if (view === 'student-attendance') renderStudentAttendance();
+      else if (view === 'teacher-attendance') renderTeacherAttendance();
+      else if (view === 'admin-attendance') renderAdminAttendance();
+      else if (view === 'grades') renderGrades();
+      else if (view === 'subjects') renderSubjects();
+      else if (view === 'payroll') renderPayroll();
+      else if (view === 'approvals') renderUserApprovals();
+    }
+
+    function renderDashboard() {
+      const clsFilter = document.getElementById('dash-classroom-filter')?.value || 'All';
+      const students = clsFilter === 'All' ? db.students : db.students.filter(s => s.classroomId === clsFilter);
+      const attMap = db.attendance[TODAY] || {};
+
+      const stuPresent = students.filter(s => (attMap[s.id]?.status || 'Present') === 'Present').length;
+      const stuRate = students.length ? Math.round((stuPresent / students.length) * 100) : 0;
+
+      const tchPresent = db.teachers.filter(t => (attMap[t.id]?.status || 'Present') === 'Present').length;
+      const tchRate = db.teachers.length ? Math.round((tchPresent / db.teachers.length) * 100) : 0;
+
+      const payrollTotal = [...db.teachers, ...db.admins]
+        .reduce((sum, e) => sum + (e.baseSalary + e.allowance - e.deduction), 0);
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('kpi-total-students', students.length);
+      setTxt('kpi-total-classrooms', `${db.classrooms.length} Classrooms`);
+      setTxt('kpi-student-att', `${stuRate}%`);
+      setTxt('kpi-student-att-sub', `${stuPresent} / ${students.length} Present`);
+      setTxt('kpi-teacher-att', `${tchRate}%`);
+      setTxt('kpi-teacher-att-sub', `${tchPresent} / ${db.teachers.length} Present`);
+      setTxt('kpi-payroll-total', fmtLAK(payrollTotal));
+
+      const actList = document.getElementById('recent-activity-list');
+      if (actList) {
+        actList.innerHTML = (db.activity || []).slice(0, 6).map(a => `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <span class="text-navy-900 font-medium">${a.text}</span>
+            <span class="text-xs text-slate-400 tabular-nums shrink-0">${a.time}</span>
+          </div>
+        `).join('');
+      }
+
+      if (typeof Chart !== 'undefined') {
+        const attCanvas = document.getElementById('chart-attendance');
+        if (attCanvas) {
+          if (chartAttendance) chartAttendance.destroy();
+          const lateCount = students.filter(s => attMap[s.id]?.status === 'Late').length;
+          const absentCount = students.filter(s => attMap[s.id]?.status === 'Absent').length;
+          chartAttendance = new Chart(attCanvas, {
+            type: 'doughnut',
+            data: {
+              labels: ['Present', 'Late', 'Absent'],
+              datasets: [{ data: [stuPresent, lateCount, absentCount], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'] }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+          });
+        }
+        const clsCanvas = document.getElementById('chart-classrooms');
+        if (clsCanvas) {
+          if (chartClassrooms) chartClassrooms.destroy();
+          chartClassrooms = new Chart(clsCanvas, {
+            type: 'bar',
+            data: {
+              labels: db.classrooms.map(c => c.name),
+              datasets: [{ label: 'Students', data: db.classrooms.map(c => db.students.filter(s => s.classroomId === c.id).length), backgroundColor: '#0a1d56', borderRadius: 8 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+          });
+        }
+      }
+      updatePendingApprovalsUI();
+    }
+
+    function syncClassroomDropdowns() {
+      const allOpts = `<option value="All">All Classrooms</option>` +
+        db.classrooms.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      const clsOpts = db.classrooms.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      ['dash-classroom-filter', 'stu-att-classroom', 'grades-classroom-filter', 'subjects-classroom-filter', 'qr-cards-classroom-filter']
+        .forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const prev = el.value;
+          el.innerHTML = allOpts;
+          if (prev && (prev === 'All' || db.classrooms.some(c => c.id === prev))) el.value = prev;
+        });
+
+      ['stu-classroom', 'sub-classroom'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = clsOpts;
+        if (prev && db.classrooms.some(c => c.id === prev)) el.value = prev;
+      });
+
+      const regStu = document.getElementById('reg-student-id');
+      if (regStu) {
+        regStu.innerHTML = `<option value="">-- Select Student --</option>` +
+          db.students.map(s => `<option value="${s.id}">${s.name} (${s.id} - ${getClassroomName(s.classroomId)})</option>`).join('');
+      }
+
+      const admParStu = document.getElementById('adm-par-student');
+      if (admParStu) {
+        admParStu.innerHTML = `<option value="">-- Select Student --</option>` +
+          db.students.map(s => `<option value="${s.id}">${s.name} (${s.id} - ${getClassroomName(s.classroomId)})</option>`).join('');
+      }
+    }
+
+    function renderClassrooms() {
+      const grid = document.getElementById('classrooms-grid');
+      if (!grid) return;
+      grid.innerHTML = db.classrooms.map(c => {
+        const count = db.students.filter(s => s.classroomId === c.id).length;
+        return `
+          <div class="kpi-card bg-white p-5 rounded-2xl border border-slate-200/80 shadow-card flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 mb-2">Room ${c.room}</span>
+                <h3 class="text-lg font-extrabold text-navy-900">${c.name}</h3>
+                <p class="text-xs text-slate-500 mt-1">Homeroom: <span class="font-semibold text-navy-900">${c.teacher || 'Unassigned'}</span></p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-navy-900 text-white flex items-center justify-center font-extrabold text-base shadow-sm">${count}</div>
+            </div>
+            <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+              <button type="button" onclick="editClassroom('${c.id}')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition">Edit</button>
+              <button type="button" onclick="deleteClassroom('${c.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function editClassroom(id) {
+      const c = db.classrooms.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('cls-id').value = c.id;
+      document.getElementById('cls-name').value = c.name;
+      document.getElementById('cls-room').value = c.room;
+      document.getElementById('cls-teacher').value = c.teacher || '';
+      document.getElementById('modal-classroom-title').textContent = 'Edit Classroom';
+      openModal('modal-classroom');
+    }
+
+    function deleteClassroom(id) {
+      db.classrooms = db.classrooms.filter(c => c.id !== id);
+      saveDB(); syncClassroomDropdowns(); renderClassrooms();
+    }
+
+    function renderAttendanceRow(person, subText, dateKey, showRemark = false) {
+      const rec = (db.attendance[dateKey] || {})[person.id] || { status: 'Present', checkIn: '', remark: '', photo: '' };
+      const isParent = currentUser?.role === 'Parent';
+      return `
+        <tr class="hover:bg-blue-50/40 transition">
+          <td class="px-5 py-3.5">
+            <div class="font-bold text-navy-900">${person.name}</div>
+            <div class="text-[11px] text-slate-400 font-semibold">${person.id}</div>
+          </td>
+          <td class="px-5 py-3.5 text-xs font-semibold text-slate-600">${subText}</td>
+          <td class="px-5 py-3.5">
+            ${isParent
+              ? `<span class="inline-block px-3 py-1 rounded-full border text-xs font-bold ${statusBadgeClass(rec.status)}">${rec.status}</span>`
+              : `<select onchange="updateAttendance('${dateKey}','${person.id}','status',this.value)" class="px-3 py-1 rounded-full border text-xs font-bold outline-none ${statusBadgeClass(rec.status)}">
+                  <option value="Present" ${rec.status === 'Present' ? 'selected' : ''}>Present</option>
+                  <option value="Late" ${rec.status === 'Late' ? 'selected' : ''}>Late</option>
+                  <option value="Absent" ${rec.status === 'Absent' ? 'selected' : ''}>Absent</option>
+                </select>`}
+          </td>
+          <td class="px-5 py-3.5">
+            ${isParent
+              ? `<span class="text-xs font-semibold text-slate-600 tabular-nums">${rec.checkIn || '—'}</span>`
+              : `<input type="time" value="${rec.checkIn || ''}" onchange="updateAttendance('${dateKey}','${person.id}','checkIn',this.value)" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs tabular-nums" />`}
+          </td>
+          <td class="px-5 py-3.5">
+            ${rec.photo ? `<img src="${rec.photo}" alt="Snapshot" class="w-9 h-9 rounded-full object-cover border-2 border-emerald-400 shadow-sm" />` : `<span class="text-[11px] text-slate-400">—</span>`}
+          </td>
+          ${showRemark ? `<td class="px-5 py-3.5">${isParent ? `<span class="text-xs text-slate-500">${rec.remark || '—'}</span>` : `<input type="text" value="${rec.remark || ''}" onchange="updateAttendance('${dateKey}','${person.id}','remark',this.value)" placeholder="Add note..." class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs w-32" />`}</td>` : ''}
+          <td class="px-5 py-3.5 text-right">
+            ${isParent ? `<span class="text-[11px] text-slate-400">Read-only</span>` : `<button type="button" onclick="openAllQRCardsModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy-900 hover:text-white text-xs font-bold transition">🪪 QR</button>`}
+          </td>
+        </tr>
+      `;
+    }
+
+    function updateAttendance(dateKey, personId, field, value) {
+      if (currentUser?.role === 'Parent') return;
+      if (!db.attendance[dateKey]) db.attendance[dateKey] = {};
+      if (!db.attendance[dateKey][personId]) db.attendance[dateKey][personId] = { status: 'Present', checkIn: '', remark: '', photo: '' };
+      db.attendance[dateKey][personId][field] = value;
+      saveDB();
+    }
+
+    function renderStudentAttendance() {
+      const date = document.getElementById('stu-att-date')?.value || TODAY;
+      const cls = document.getElementById('stu-att-classroom')?.value || 'All';
+      const isParent = currentUser?.role === 'Parent';
+      const list = isParent
+        ? db.students.filter(s => s.id === currentUser.studentId)
+        : (cls === 'All' ? db.students : db.students.filter(s => s.classroomId === cls));
+      document.getElementById('stu-att-tbody').innerHTML = list.length
+        ? list.map(s => renderAttendanceRow(s, getClassroomName(s.classroomId), date, true)).join('')
+        : `<tr><td colspan="7" class="px-5 py-8 text-center text-xs text-slate-500">No student linked to this account yet.</td></tr>`;
+    }
+
+    function updateAttendance(dateKey, personId, field, value) {
+      if (!db.attendance[dateKey]) db.attendance[dateKey] = {};
+      if (!db.attendance[dateKey][personId]) db.attendance[dateKey][personId] = { status: 'Present', checkIn: '', remark: '', photo: '' };
+      db.attendance[dateKey][personId][field] = value;
+      saveDB();
+    }
+
+    function renderStudentAttendance() {
+      const date = document.getElementById('stu-att-date')?.value || TODAY;
+      const cls = document.getElementById('stu-att-classroom')?.value || 'All';
+      const list = cls === 'All' ? db.students : db.students.filter(s => s.classroomId === cls);
+      document.getElementById('stu-att-tbody').innerHTML = list.map(s => renderAttendanceRow(s, getClassroomName(s.classroomId), date, true)).join('');
+    }
+
+    function renderTeacherAttendance() {
+      const date = document.getElementById('tch-att-date')?.value || TODAY;
+      const dept = document.getElementById('tch-att-dept')?.value || 'All';
+      const list = dept === 'All' ? db.teachers : db.teachers.filter(t => t.dept === dept);
+      document.getElementById('tch-att-tbody').innerHTML = list.map(t => renderAttendanceRow(t, `${t.dept} • ${getClassroomName(t.homeroom)}`, date, false)).join('');
+    }
+
+    function renderAdminAttendance() {
+      const date = document.getElementById('adm-att-date')?.value || TODAY;
+      const role = document.getElementById('adm-att-role')?.value || 'All';
+      const list = role === 'All' ? db.admins : db.admins.filter(a => a.role === role);
+      document.getElementById('adm-att-tbody').innerHTML = list.map(a => renderAttendanceRow(a, a.role, date, false)).join('');
+    }
+
+    function renderGrades() {
+      const cls = document.getElementById('grades-classroom-filter')?.value || 'All';
+      const q = (document.getElementById('grades-search')?.value || '').toLowerCase();
+      const isParent = currentUser?.role === 'Parent';
+      const list = isParent
+        ? db.students.filter(s => s.id === currentUser.studentId)
+        : db.students.filter(s => (cls === 'All' || s.classroomId === cls) && (!q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)));
+      document.getElementById('grades-tbody').innerHTML = list.length ? list.map(s => {
+        const avg = calcAverage(s.scores);
+        const g = letterGrade(avg);
+        const badge = g === 'A' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : g === 'B' ? 'bg-blue-50 text-blue-700 border-blue-200' : g === 'C' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+        return `
+          <tr class="hover:bg-blue-50/40 transition">
+            <td class="px-5 py-3.5"><div class="font-bold text-navy-900">${s.name}</div><div class="text-[11px] text-slate-400">${s.id}</div></td>
+            <td class="px-5 py-3.5">
+              ${isParent
+                ? `<span class="text-xs font-semibold text-navy-900">${getClassroomName(s.classroomId)}</span>`
+                : `<select onchange="transferStudent('${s.id}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold bg-white">
+                    ${db.classrooms.map(c => `<option value="${c.id}" ${s.classroomId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                  </select>`}
+            </td>
+            ${['math','eng','lao','sci'].map(k => `<td class="px-5 py-3.5">${isParent ? `<span class="text-xs font-bold tabular-nums text-navy-900">${s.scores[k]}</span>` : `<input type="number" min="0" max="100" value="${s.scores[k]}" onchange="updateScore('${s.id}','${k}',this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-xs text-center font-bold tabular-nums" />`}</td>`).join('')}
+            <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-extrabold ${badge}">${avg}% (${g})</span></td>
+            <td class="px-5 py-3.5 text-right">${isParent ? `<span class="text-[11px] text-slate-400">Read-only</span>` : `<button type="button" onclick="deleteStudent('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Delete</button>`}</td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="8" class="px-5 py-8 text-center text-xs text-slate-500">No student linked to this account yet.</td></tr>`;
+    }
+
+    function transferStudent(id, clsId) {
+      if (currentUser?.role === 'Parent') return;
+      const s = db.students.find(x => x.id === id);
+      if (s) { s.classroomId = clsId; saveDB(); logActivity(`Transferred ${s.name} to ${getClassroomName(clsId)}`); }
+    }
+    function updateScore(id, key, val) {
+      if (currentUser?.role === 'Parent') return;
+      const s = db.students.find(x => x.id === id);
+      if (s) { s.scores[key] = Math.max(0, Math.min(100, Number(val) || 0)); saveDB(); renderGrades(); }
+    }
+    function deleteStudent(id) {
+      if (currentUser?.role === 'Parent') return;
+      db.students = db.students.filter(s => s.id !== id);
+      saveDB(); renderGrades();
+    }
+
+    function renderSubjects() {
+      const cls = document.getElementById('subjects-classroom-filter')?.value || 'All';
+      const list = cls === 'All' ? db.subjects : db.subjects.filter(s => s.classroomId === cls);
+      document.getElementById('subjects-grid').innerHTML = list.map(sub => `
+        <div class="kpi-card bg-white p-5 rounded-2xl border border-slate-200/80 shadow-card flex flex-col justify-between gap-3">
+          <div>
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 mb-2">${sub.code}</span>
+            <h3 class="text-base font-extrabold text-navy-900">${sub.name}</h3>
+            <p class="text-xs text-slate-500 mt-1">Classroom: <span class="font-semibold text-navy-900">${getClassroomName(sub.classroomId)}</span></p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+            <button type="button" onclick="editSubject('${sub.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold">Edit</button>
+            <button type="button" onclick="deleteSubject('${sub.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function editSubject(id) {
+      const sub = db.subjects.find(x => x.id === id);
+      if (!sub) return;
+      document.getElementById('sub-id').value = sub.id;
+      document.getElementById('sub-name').value = sub.name;
+      document.getElementById('sub-code').value = sub.code;
+      document.getElementById('sub-classroom').value = sub.classroomId;
+      document.getElementById('modal-subject-title').textContent = 'Edit Subject';
+      openModal('modal-subject');
+    }
+    function deleteSubject(id) {
+      db.subjects = db.subjects.filter(s => s.id !== id);
+      saveDB(); renderSubjects();
+    }
+
+    function renderPayroll() {
+      const filter = document.getElementById('payroll-filter-type')?.value || 'All';
+      const list = [
+        ...(filter === 'All' || filter === 'teacher' ? db.teachers.map(t => ({ ...t, type: 'teacher', roleLabel: t.dept + ' Teacher' })) : []),
+        ...(filter === 'All' || filter === 'admin' ? db.admins.map(a => ({ ...a, type: 'admin', roleLabel: a.role })) : [])
+      ];
+      document.getElementById('payroll-tbody').innerHTML = list.map(e => {
+        const net = e.baseSalary + e.allowance - e.deduction;
+        return `
+          <tr class="hover:bg-blue-50/40 transition">
+            <td class="px-5 py-3.5"><div class="font-bold text-navy-900">${e.name}</div><div class="text-[11px] text-slate-400">${e.id}</div></td>
+            <td class="px-5 py-3.5 text-xs font-semibold text-slate-600">${e.roleLabel}</td>
+            <td class="px-5 py-3.5 text-xs font-bold tabular-nums">${fmtLAK(e.baseSalary)}</td>
+            <td class="px-5 py-3.5"><input type="number" value="${e.allowance}" onchange="updatePayroll('${e.type}','${e.id}','allowance',this.value)" class="w-28 px-2 py-1 rounded-lg border border-slate-200 text-xs tabular-nums" /></td>
+            <td class="px-5 py-3.5"><input type="number" value="${e.deduction}" onchange="updatePayroll('${e.type}','${e.id}','deduction',this.value)" class="w-28 px-2 py-1 rounded-lg border border-slate-200 text-xs tabular-nums" /></td>
+            <td class="px-5 py-3.5 text-xs font-extrabold text-navy-900 tabular-nums">${fmtLAK(net)}</td>
+            <td class="px-5 py-3.5">
+              <button type="button" onclick="togglePayrollPaid('${e.type}','${e.id}')" class="px-3 py-1 rounded-full text-xs font-bold border transition ${e.paid ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">
+                ${e.paid ? 'Paid' : 'Pending'}
+              </button>
+            </td>
+            <td class="px-5 py-3.5 text-right">
+              <button type="button" onclick="openPayslip('${e.type}','${e.id}')" class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-blue-700 text-white text-xs font-bold transition">Payslip</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updatePayroll(type, id, field, val) {
+      const arr = type === 'teacher' ? db.teachers : db.admins;
+      const emp = arr.find(x => x.id === id);
+      if (emp) { emp[field] = Number(val) || 0; saveDB(); renderPayroll(); }
+    }
+    function togglePayrollPaid(type, id) {
+      const arr = type === 'teacher' ? db.teachers : db.admins;
+      const emp = arr.find(x => x.id === id);
+      if (emp) { emp.paid = !emp.paid; saveDB(); renderPayroll(); }
+    }
+    function openPayslip(type, id) {
+      const arr = type === 'teacher' ? db.teachers : db.admins;
+      const e = arr.find(x => x.id === id);
+      if (!e) return;
+      const net = e.baseSalary + e.allowance - e.deduction;
+      document.getElementById('payslip-content').innerHTML = `
+        <div class="text-center border-b border-slate-200 pb-4">
+          <svg class="w-12 h-14 mx-auto mb-1"><use href="#aksonesavanh-crest"/></svg>
+          <h4 class="font-extrabold text-navy-900 text-base">Aksonesavanh School</h4>
+          <p class="text-xs text-slate-500">ໂຮງຮຽນ ອັກສອນສະຫວັນ • Official Payslip</p>
+        </div>
+        <div class="text-xs space-y-2">
+          <div class="flex justify-between"><span class="text-slate-500">Employee</span><span class="font-bold text-navy-900">${e.name} (${e.id})</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Month</span><span class="font-bold">${document.getElementById('payroll-month')?.value || CUR_MONTH}</span></div>
+          <div class="border-t border-dashed border-slate-200 my-2 pt-2 flex justify-between"><span class="text-slate-500">Base Salary</span><span class="font-bold tabular-nums">${fmtLAK(e.baseSalary)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Allowances</span><span class="font-bold text-emerald-600 tabular-nums">+ ${fmtLAK(e.allowance)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Deductions</span><span class="font-bold text-rose-600 tabular-nums">- ${fmtLAK(e.deduction)}</span></div>
+          <div class="border-t border-slate-300 pt-2.5 flex justify-between text-sm font-extrabold text-navy-900"><span>Net Pay</span><span class="tabular-nums">${fmtLAK(net)}</span></div>
+        </div>
+      `;
+      openModal('modal-payslip');
+    }
+
+    // =========================================================================
+    // 5. QR SCAN, FACE SCAN & ID CARDS
+    // =========================================================================
+    let faceStream = null;
+    let html5QrScanner = null;
+
+    function allPeople(roleFilter = 'All') {
+      return [
+        ...(roleFilter === 'All' || roleFilter === 'student' ? db.students.map(s => ({ id: s.id, name: s.name, role: 'student', sub: getClassroomName(s.classroomId), classroomId: s.classroomId })) : []),
+        ...(roleFilter === 'All' || roleFilter === 'teacher' ? db.teachers.map(t => ({ id: t.id, name: t.name, role: 'teacher', sub: t.dept, classroomId: t.homeroom })) : []),
+        ...(roleFilter === 'All' || roleFilter === 'admin' ? db.admins.map(a => ({ id: a.id, name: a.name, role: 'admin', sub: a.role, classroomId: '' })) : [])
+      ];
+    }
+
+    function markAttendanceWithTime(personId, photo = '') {
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      const threshold = document.getElementById('late-threshold-input')?.value || '08:30';
+      const status = nowTime <= threshold ? 'Present' : 'Late';
+      if (!db.attendance[TODAY]) db.attendance[TODAY] = {};
+      db.attendance[TODAY][personId] = { status, checkIn: nowTime, remark: photo ? 'Face Scan' : 'QR Scan', photo };
+      saveDB();
+      logActivity(`Checked in ${personId} as ${status} (${nowTime})`);
+      return { status, nowTime };
+    }
+
+    function openQRScannerModal(role = 'All') {
+      const sel = document.getElementById('qr-simulate-select');
+      if (sel) sel.innerHTML = allPeople(role).map(p => `<option value="${p.id}">${p.id} — ${p.name} (${p.sub})</option>`).join('');
+      document.getElementById('qr-scan-result')?.classList.add('hidden');
+      openModal('modal-qr-scan');
+      try {
+        if (typeof Html5Qrcode !== 'undefined' && !html5QrScanner) {
+          html5QrScanner = new Html5Qrcode('qr-reader');
+          html5QrScanner.start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 180, height: 180 } },
+            (decodedText) => {
+              const { status, nowTime } = markAttendanceWithTime(decodedText.trim());
+              const res = document.getElementById('qr-scan-result');
+              if (res) { res.textContent = `Scanned ${decodedText} as ${status} at ${nowTime}`; res.classList.remove('hidden'); }
+              renderDashboard();
+            },
+            () => {}
+          ).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function closeQRScannerModal() {
+      if (html5QrScanner) {
+        html5QrScanner.stop().then(() => { html5QrScanner.clear(); html5QrScanner = null; }).catch(() => { html5QrScanner = null; });
+      }
+      closeModal('modal-qr-scan');
+    }
+
+    async function openFaceScannerModal(role = 'All') {
+      const sel = document.getElementById('face-person-select');
+      if (sel) sel.innerHTML = allPeople(role).map(p => `<option value="${p.id}">${p.id} — ${p.name} (${p.sub})</option>`).join('');
+      document.getElementById('face-scan-result')?.classList.add('hidden');
+      openModal('modal-face-scan');
+      const statusEl = document.getElementById('face-camera-status');
+      try {
+        faceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        document.getElementById('face-video').srcObject = faceStream;
+        if (statusEl) statusEl.textContent = 'Camera ready — align face';
+      } catch (e) {
+        if (statusEl) statusEl.textContent = 'No camera detected — use Upload Photo';
+      }
+    }
+
+    function closeFaceScannerModal() {
+      if (faceStream) { faceStream.getTracks().forEach(t => t.stop()); faceStream = null; }
+      closeModal('modal-face-scan');
+    }
+
+    function openAllQRCardsModal() {
+      const role = document.getElementById('qr-cards-role-filter')?.value || 'All';
+      const cls = document.getElementById('qr-cards-classroom-filter')?.value || 'All';
+      const list = allPeople(role).filter(p => cls === 'All' || !p.classroomId || p.classroomId === cls);
+      const grid = document.getElementById('qr-cards-grid');
+      if (!grid) return;
+      grid.innerHTML = list.map(p => `
+        <div class="border border-slate-200 rounded-2xl p-4 text-center bg-white shadow-sm flex flex-col items-center">
+          <div class="flex items-center gap-2 mb-3">
+            <svg class="w-7 h-8"><use href="#aksonesavanh-crest"/></svg>
+            <div class="text-left leading-tight">
+              <div class="text-[11px] font-extrabold text-navy-900">Aksonesavanh School</div>
+              <div class="text-[9px] text-slate-500">ໂຮງຮຽນ ອັກສອນສະຫວັນ</div>
+            </div>
+          </div>
+          <div id="qr-box-${p.id}" class="p-2 bg-white border border-slate-200 rounded-xl mb-2"></div>
+          <div class="text-xs font-extrabold text-navy-900">${p.name}</div>
+          <div class="text-[11px] text-slate-500">${p.id} • ${p.sub}</div>
+        </div>
+      `).join('');
+      if (typeof QRCode !== 'undefined') {
+        list.forEach(p => {
+          const box = document.getElementById('qr-box-' + p.id);
+          if (box) new QRCode(box, { text: p.id, width: 88, height: 88, colorDark: '#0a1d56', colorLight: '#ffffff' });
+        });
+      }
+      openModal('modal-qr-cards');
+    }
+
+    // =========================================================================
+    // 6. AUTHENTICATION (LOG IN, CREATE ACCOUNT, SHA-256 & 5-ATTEMPT LOCKOUT)
+    // =========================================================================
+    const SEC_USERS_KEY = 'aksonesavanh_users_v4';
+    const SEC_FAIL_KEY = 'aksonesavanh_sec_fails_v4';
+    const SEC_LOCK_UNTIL = 'aksonesavanh_sec_lock_until_v4';
+    const SEC_SESSION_KEY = 'aksonesavanh_session_v4';
+    const SEC_REMEMBER_KEY = 'aksonesavanh_remember_v4';
+    let currentUser = null;
+    let idleTimer = null;
+
+    async function hashPin(text) {
+      const salted = 'aksonesavanh::' + text;
+      if (window.crypto?.subtle) {
+        try {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch (e) {}
+      }
+      let h = 2166136261;
+      for (let i = 0; i < salted.length; i++) { h ^= salted.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(SEC_USERS_KEY);
+        if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr) && arr.length > 0) return arr; }
+      } catch (e) {}
+      return [];
+    }
+    function saveUsers(users) { try { localStorage.setItem(SEC_USERS_KEY, JSON.stringify(users)); } catch (e) {} }
+
+    async function ensureDefaultAdmin() {
+      const users = loadUsers();
+      let changed = false;
+      users.forEach(u => {
+        if (!u.status) { u.status = 'approved'; changed = true; }
+      });
+      if (!users.some(u => u.username === 'admin' || u.email === 'admin@aksonesavanh.edu')) {
+        users.push({
+          id: 'USR-ADMIN-1', fullName: 'School Administrator', email: 'admin@aksonesavanh.edu',
+          username: 'admin', role: 'Admin', status: 'approved', passwordHash: await hashPin('1234'), createdAt: new Date().toISOString()
+        });
+        changed = true;
+      }
+      if (changed) saveUsers(users);
+      return users;
+    }
+
+    function updatePendingApprovalsUI() {
+      const users = loadUsers();
+      const pendingCount = users.filter(u => u.status === 'pending').length;
+      const isAdmin = currentUser?.role === 'Admin';
+
+      const navBtn = document.getElementById('nav-btn-approvals');
+      const badge = document.getElementById('pending-users-badge');
+      const banner = document.getElementById('dash-pending-banner');
+      const bannerText = document.getElementById('dash-pending-banner-text');
+      const pill = document.getElementById('approvals-summary-pill');
+
+      if (navBtn) {
+        navBtn.classList.toggle('hidden', !isAdmin);
+        navBtn.classList.toggle('flex', isAdmin);
+      }
+      if (badge) {
+        badge.textContent = pendingCount;
+        badge.classList.toggle('hidden', pendingCount === 0);
+      }
+      if (banner) {
+        const showBanner = isAdmin && pendingCount > 0;
+        banner.classList.toggle('hidden', !showBanner);
+        if (bannerText) {
+          bannerText.textContent = `${pendingCount} new account${pendingCount > 1 ? 's are' : ' is'} waiting for Admin approval.`;
+        }
+      }
+      if (pill) {
+        pill.textContent = `${pendingCount} Pending`;
+      }
+    }
+
+    function renderUserApprovals() {
+      const tbody = document.getElementById('approvals-tbody');
+      if (!tbody) return;
+      const users = loadUsers();
+      tbody.innerHTML = users.map(u => {
+        const isPrimaryAdmin = u.id === 'USR-ADMIN-1' || u.username === 'admin';
+        const st = u.status || 'approved';
+        const badgeCls = st === 'approved'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : st === 'pending'
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : 'bg-rose-50 text-rose-700 border-rose-200';
+        const label = st.charAt(0).toUpperCase() + st.slice(1);
+        const created = u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+        return `
+          <tr class="hover:bg-blue-50/40 transition">
+            <td class="px-5 py-3.5 font-bold text-navy-900">${u.fullName}</td>
+            <td class="px-5 py-3.5 text-xs text-slate-600 font-medium">${u.email || u.username}</td>
+            <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-lg bg-slate-100 text-navy-900 text-xs font-bold">${u.role}</span></td>
+            <td class="px-5 py-3.5 text-xs text-slate-500">${created}</td>
+            <td class="px-5 py-3.5"><span class="px-3 py-1 rounded-full border text-xs font-extrabold ${badgeCls}">${label}</span></td>
+            <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
+              ${st !== 'approved' ? `<button type="button" onclick="approveUser('${u.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Approve</button>` : ''}
+              ${st !== 'rejected' && !isPrimaryAdmin ? `<button type="button" onclick="rejectUser('${u.id}')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">Reject</button>` : ''}
+              ${!isPrimaryAdmin ? `<button type="button" onclick="deleteUserAccount('${u.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">Delete</button>` : `<span class="text-[11px] text-slate-400 font-semibold">Primary</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+      updatePendingApprovalsUI();
+    }
+
+    function approveUser(id) {
+      const users = loadUsers();
+      const u = users.find(x => x.id === id);
+      if (!u) return;
+      u.status = 'approved';
+      saveUsers(users);
+      logActivity(`Admin approved account: ${u.fullName}`);
+      renderUserApprovals();
+    }
+
+    function rejectUser(id) {
+      const users = loadUsers();
+      const u = users.find(x => x.id === id);
+      if (!u) return;
+      u.status = 'rejected';
+      saveUsers(users);
+      logActivity(`Admin rejected account: ${u.fullName}`);
+      renderUserApprovals();
+    }
+
+    function deleteUserAccount(id) {
+      const users = loadUsers();
+      const target = users.find(x => x.id === id);
+      if (!target || target.id === 'USR-ADMIN-1' || target.username === 'admin') return;
+      saveUsers(users.filter(x => x.id !== id));
+      logActivity(`Admin deleted account: ${target.fullName}`);
+      renderUserApprovals();
+    }
+
+    function updateHeaderUserBadge(user) {
+      if (!user) return;
+      const n = document.getElementById('header-user-name');
+      const r = document.getElementById('header-user-role');
+      const a = document.getElementById('header-user-avatar');
+      if (n) n.textContent = user.fullName || user.username || 'User';
+      if (r) r.textContent = user.role === 'Parent' && user.studentId ? `Parent • ${user.studentId}` : (user.role || 'Staff');
+      if (a) a.textContent = (user.fullName || user.username || 'A').trim().charAt(0).toUpperCase();
+      updatePendingApprovalsUI();
+    }
+
+    function getActiveSession() {
+      try {
+        const s = sessionStorage.getItem(SEC_SESSION_KEY); if (s) return JSON.parse(s);
+        const r = localStorage.getItem(SEC_REMEMBER_KEY); if (r) return JSON.parse(r);
+      } catch (e) {}
+      return null;
+    }
+
+    function setActiveSession(user, remember = false) {
+      currentUser = { id: user.id, fullName: user.fullName, email: user.email, username: user.username, role: user.role, studentId: user.studentId || '' };
+      sessionStorage.setItem(SEC_SESSION_KEY, JSON.stringify(currentUser));
+      if (remember) localStorage.setItem(SEC_REMEMBER_KEY, JSON.stringify(currentUser));
+      else localStorage.removeItem(SEC_REMEMBER_KEY);
+      updateHeaderUserBadge(currentUser);
+      applyRoleAccess();
+      document.getElementById('security-lock-overlay')?.classList.add('hidden');
+      switchView(currentUser.role === 'Parent' ? 'student-attendance' : 'dashboard');
+      resetIdle();
+    }
+
+    function resetIdle() {
+      clearTimeout(idleTimer);
+      if (currentUser) idleTimer = setTimeout(() => lockApp(), 15 * 60 * 1000);
+    }
+
+    function lockApp() {
+      currentUser = null;
+      sessionStorage.removeItem(SEC_SESSION_KEY);
+      localStorage.removeItem(SEC_REMEMBER_KEY);
+      clearTimeout(idleTimer);
+      document.getElementById('security-lock-overlay')?.classList.remove('hidden');
+      switchAuthTab('login');
+      const inp = document.getElementById('login-password'); if (inp) inp.value = '';
+      document.getElementById('login-error-msg')?.classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById('auth-login-form');
+      const regForm = document.getElementById('auth-register-form');
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+      if (tab === 'register') {
+        loginForm?.classList.add('hidden'); regForm?.classList.remove('hidden');
+        tabReg?.classList.add('bg-white', 'text-navy-900', 'shadow-sm'); tabReg?.classList.remove('text-slate-500');
+        tabLogin?.classList.remove('bg-white', 'text-navy-900', 'shadow-sm'); tabLogin?.classList.add('text-slate-500');
+      } else {
+        regForm?.classList.add('hidden'); loginForm?.classList.remove('hidden');
+        tabLogin?.classList.add('bg-white', 'text-navy-900', 'shadow-sm'); tabLogin?.classList.remove('text-slate-500');
+        tabReg?.classList.remove('bg-white', 'text-navy-900', 'shadow-sm'); tabReg?.classList.add('text-slate-500');
+      }
+    }
+
+    // =========================================================================
+    // 7. SAFE INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      await ensureDefaultAdmin();
+
+      function updateClock() {
+        const now = new Date();
+        const dEl = document.getElementById('header-date');
+        const tEl = document.getElementById('header-time');
+        if (dEl) dEl.textContent = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        if (tEl) tEl.textContent = now.toLocaleTimeString('en-GB');
+      }
+      updateClock(); setInterval(updateClock, 1000);
+
+      ['stu-att-date', 'tch-att-date', 'adm-att-date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = TODAY; });
+      const pm = document.getElementById('payroll-month'); if (pm) pm.value = CUR_MONTH;
+
+      setLanguage(currentLang);
+      syncClassroomDropdowns();
+
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => setLanguage(btn.dataset.lang)));
+      document.getElementById('tab-login')?.addEventListener('click', () => switchAuthTab('login'));
+      document.getElementById('tab-register')?.addEventListener('click', () => switchAuthTab('register'));
+
+      document.querySelectorAll('.toggle-pwd-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.togglePwd);
+          if (!target) return;
+          const isPwd = target.type === 'password';
+          target.type = isPwd ? 'text' : 'password';
+          btn.textContent = isPwd ? 'Hide' : 'Show';
+        });
+      });
+
+      document.getElementById('btn-mobile-menu')?.addEventListener('click', () => {
+        document.getElementById('app-sidebar')?.classList.toggle('-translate-x-full');
+        document.getElementById('sidebar-backdrop')?.classList.toggle('hidden');
+      });
+      document.getElementById('sidebar-backdrop')?.addEventListener('click', () => {
+        document.getElementById('app-sidebar')?.classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop')?.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+      document.getElementById('btn-nav-face-scan')?.addEventListener('click', () => openFaceScannerModal());
+      document.getElementById('btn-nav-qr-scan')?.addEventListener('click', () => openQRScannerModal());
+      document.getElementById('btn-nav-qr-cards')?.addEventListener('click', () => openAllQRCardsModal());
+
+      document.getElementById('btn-lock-app')?.addEventListener('click', lockApp);
+      document.getElementById('btn-open-change-pin')?.addEventListener('click', () => {
+        document.getElementById('change-pin-msg')?.classList.add('hidden');
+        document.getElementById('change-pin-form')?.reset();
+        openModal('modal-change-pin');
+      });
+
+      // PWA Installability (Android / iOS / Desktop)
+      let deferredInstallPrompt = null;
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 138"><path d="M6 4 H114 V72 C114 107 87 126 60 135 C33 126 6 107 6 72 Z" fill="#0a1d56" stroke="#ffffff" stroke-width="2"/><rect x="62" y="25" width="46" height="49" fill="#9ca3c4"/><text x="35" y="64" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-weight="bold" font-size="40">A</text><text x="85" y="109" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-weight="bold" font-size="38">S</text><line x1="60" y1="22" x2="60" y2="123" stroke="#ffffff" stroke-width="3"/><line x1="12" y1="76" x2="108" y2="76" stroke="#ffffff" stroke-width="3"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'Aksonesavanh School Management System',
+          short_name: 'Aksonesavanh',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0a1d56',
+          theme_color: '#0a1d56',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const linkEl = document.getElementById('pwa-manifest-link');
+        if (linkEl) linkEl.href = URL.createObjectURL(manifestBlob);
+      } catch (e) {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById('btn-pwa-prompt-trigger')?.classList.remove('hidden');
+      });
+
+      const openInstallDialog = () => openModal('modal-install-app');
+      document.getElementById('btn-install-app')?.addEventListener('click', openInstallDialog);
+      document.getElementById('btn-sidebar-install-app')?.addEventListener('click', openInstallDialog);
+      document.getElementById('btn-pwa-prompt-trigger')?.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById('btn-pwa-prompt-trigger')?.classList.add('hidden');
+        closeModal('modal-install-app');
+      });
+
+      // Log In Submit (with Admin approval check & 5-attempt lockout)
+      document.getElementById('auth-login-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('login-error-msg');
+        errEl.classList.add('hidden');
+        errEl.className = 'hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 text-center';
+
+        const lockUntil = Number(localStorage.getItem(SEC_LOCK_UNTIL) || 0);
+        if (Date.now() < lockUntil) {
+          const secs = Math.ceil((lockUntil - Date.now()) / 1000);
+          errEl.textContent = `Too many failed attempts. Please wait ${secs}s.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const identifier = (document.getElementById('login-identifier')?.value || '').trim().toLowerCase();
+        const pwd = document.getElementById('login-password')?.value || '';
+        const remember = Boolean(document.getElementById('login-remember')?.checked);
+
+        const users = await ensureDefaultAdmin();
+        const user = users.find(u =>
+          (u.username || '').toLowerCase() === identifier ||
+          (u.email || '').toLowerCase() === identifier
+        );
+
+        if (!user || (await hashPin(pwd)) !== user.passwordHash) {
+          const fails = Number(localStorage.getItem(SEC_FAIL_KEY) || 0) + 1;
+          if (fails >= 5) {
+            localStorage.setItem(SEC_LOCK_UNTIL, String(Date.now() + 30000));
+            localStorage.setItem(SEC_FAIL_KEY, '0');
+            errEl.textContent = 'Too many failed attempts. Locked for 30 seconds.';
+          } else {
+            localStorage.setItem(SEC_FAIL_KEY, String(fails));
+            errEl.textContent = `Invalid username/email or password (${fails}/5).`;
+          }
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (user.status === 'pending') {
+          errEl.className = 'text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-center';
+          errEl.textContent = 'Your account is pending approval by the POS Admin.';
+          return;
+        }
+
+        if (user.status === 'rejected') {
+          errEl.textContent = 'Your account request was rejected by the POS Admin.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        localStorage.setItem(SEC_FAIL_KEY, '0');
+        localStorage.removeItem(SEC_LOCK_UNTIL);
+        setActiveSession(user, remember);
+      });
+
+      // Create Account Submit
+      document.getElementById('auth-register-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('reg-error-msg');
+        const okEl = document.getElementById('reg-success-msg');
+        errEl.classList.add('hidden'); okEl.classList.add('hidden');
+        const fullName = (document.getElementById('reg-fullname')?.value || '').trim();
+        const identifier = (document.getElementById('reg-identifier')?.value || '').trim().toLowerCase();
+        const role = document.getElementById('reg-role')?.value || 'Staff';
+        const studentId = role === 'Parent' ? (document.getElementById('reg-student-id')?.value || '') : '';
+        const pwd = document.getElementById('reg-password')?.value || '';
+        const confirm = document.getElementById('reg-confirm')?.value || '';
+        if (role === 'Parent' && !studentId) {
+          errEl.textContent = 'Please select your student/child.'; errEl.classList.remove('hidden'); return;
+        }
+        if (pwd.length < 4 || pwd !== confirm) {
+          errEl.textContent = 'Passwords must match (minimum 4 characters).'; errEl.classList.remove('hidden'); return;
+        }
+        const users = await ensureDefaultAdmin();
+        if (users.some(u => (u.email || '').toLowerCase() === identifier || (u.username || '').toLowerCase() === identifier)) {
+          errEl.textContent = 'Account already exists.'; errEl.classList.remove('hidden'); return;
+        }
+        const newUser = {
+          id: 'USR-' + Date.now(), fullName, email: identifier.includes('@') ? identifier : '',
+          username: identifier, role, studentId, status: 'pending', passwordHash: await hashPin(pwd), createdAt: new Date().toISOString()
+        };
+        users.push(newUser); saveUsers(users);
+        logActivity(`New ${role} account requested (pending approval): ${fullName}`);
+        updatePendingApprovalsUI();
+        okEl.textContent = 'Account created! Please wait for approval from the POS Admin before you can log in.';
+        okEl.classList.remove('hidden');
+        document.getElementById('auth-register-form')?.reset();
+        document.getElementById('reg-parent-student-wrap')?.classList.add('hidden');
+      });
+
+      // Change Password Submit
+      document.getElementById('change-pin-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cur = document.getElementById('pin-current').value;
+        const nxt = document.getElementById('pin-new').value;
+        const cfm = document.getElementById('pin-confirm').value;
+        const msg = document.getElementById('change-pin-msg');
+        const users = await ensureDefaultAdmin();
+        const userRec = currentUser ? users.find(u => u.id === currentUser.id) : null;
+        if (!userRec || (await hashPin(cur)) !== userRec.passwordHash) {
+          msg.textContent = 'Current password is incorrect.';
+          msg.className = 'text-xs font-semibold rounded-xl px-3 py-2 text-center bg-rose-50 text-rose-600 border border-rose-200'; return;
+        }
+        if (nxt.length < 4 || nxt !== cfm) {
+          msg.textContent = 'New passwords must match (min 4 chars).';
+          msg.className = 'text-xs font-semibold rounded-xl px-3 py-2 text-center bg-rose-50 text-rose-600 border border-rose-200'; return;
+        }
+        userRec.passwordHash = await hashPin(nxt); saveUsers(users);
+        msg.textContent = 'Password updated!';
+        msg.className = 'text-xs font-semibold rounded-xl px-3 py-2 text-center bg-emerald-50 text-emerald-700 border border-emerald-200';
+        setTimeout(() => closeModal('modal-change-pin'), 800);
+      });
+
+      // Filters
+      document.getElementById('dash-classroom-filter')?.addEventListener('change', renderDashboard);
+      document.getElementById('stu-att-date')?.addEventListener('change', renderStudentAttendance);
+      document.getElementById('stu-att-classroom')?.addEventListener('change', renderStudentAttendance);
+      document.getElementById('tch-att-date')?.addEventListener('change', renderTeacherAttendance);
+      document.getElementById('tch-att-dept')?.addEventListener('change', renderTeacherAttendance);
+      document.getElementById('adm-att-date')?.addEventListener('change', renderAdminAttendance);
+      document.getElementById('adm-att-role')?.addEventListener('change', renderAdminAttendance);
+      document.getElementById('grades-classroom-filter')?.addEventListener('change', renderGrades);
+      document.getElementById('grades-search')?.addEventListener('input', renderGrades);
+      document.getElementById('subjects-classroom-filter')?.addEventListener('change', renderSubjects);
+      document.getElementById('payroll-filter-type')?.addEventListener('change', renderPayroll);
+      document.getElementById('qr-cards-role-filter')?.addEventListener('change', () => openAllQRCardsModal());
+      document.getElementById('qr-cards-classroom-filter')?.addEventListener('change', () => openAllQRCardsModal());
+
+      // Forms
+      document.getElementById('btn-add-classroom')?.addEventListener('click', () => {
+        document.getElementById('cls-id').value = '';
+        document.getElementById('classroom-form')?.reset();
+        document.getElementById('modal-classroom-title').textContent = 'Add Classroom';
+        openModal('modal-classroom');
+      });
+      document.getElementById('classroom-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('cls-id').value;
+        const name = document.getElementById('cls-name').value.trim();
+        const room = document.getElementById('cls-room').value.trim();
+        const teacher = document.getElementById('cls-teacher').value.trim();
+        if (id) { const c = db.classrooms.find(x => x.id === id); if (c) Object.assign(c, { name, room, teacher }); }
+        else { db.classrooms.push({ id: 'CLS-' + Date.now(), name, room, teacher }); }
+        saveDB(); syncClassroomDropdowns(); renderClassrooms(); closeModal('modal-classroom');
+      });
+
+      document.getElementById('btn-add-student')?.addEventListener('click', () => { document.getElementById('student-form')?.reset(); openModal('modal-student'); });
+      document.getElementById('student-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        db.students.push({
+          id: 'STU-' + String(db.students.length + 1).padStart(3, '0'),
+          name: document.getElementById('stu-name').value.trim(),
+          classroomId: document.getElementById('stu-classroom').value,
+          scores: { math: 80, eng: 80, lao: 80, sci: 80 }
+        });
+        saveDB(); syncClassroomDropdowns(); renderGrades(); closeModal('modal-student');
+      });
+
+      // Admin Create Parent Account Modal & Submit
+      document.getElementById('btn-admin-add-parent')?.addEventListener('click', () => {
+        syncClassroomDropdowns();
+        document.getElementById('admin-parent-form')?.reset();
+        document.getElementById('adm-par-msg')?.classList.add('hidden');
+        openModal('modal-admin-parent');
+      });
+      document.getElementById('admin-parent-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById('adm-par-msg');
+        msg.classList.add('hidden');
+        const fullName = (document.getElementById('adm-par-name')?.value || '').trim();
+        const identifier = (document.getElementById('adm-par-identifier')?.value || '').trim().toLowerCase();
+        const studentId = document.getElementById('adm-par-student')?.value || '';
+        const pwd = document.getElementById('adm-par-password')?.value || '';
+        if (!studentId || pwd.length < 4) {
+          msg.textContent = 'Select a student and enter a password (min 4 chars).';
+          msg.className = 'text-xs font-semibold rounded-xl px-3 py-2 text-center bg-rose-50 text-rose-600 border border-rose-200';
+          return;
+        }
+        const users = await ensureDefaultAdmin();
+        if (users.some(u => (u.email || '').toLowerCase() === identifier || (u.username || '').toLowerCase() === identifier)) {
+          msg.textContent = 'An account with this email/username already exists.';
+          msg.className = 'text-xs font-semibold rounded-xl px-3 py-2 text-center bg-rose-50 text-rose-600 border border-rose-200';
+          return;
+        }
+        users.push({
+          id: 'USR-' + Date.now(),
+          fullName,
+          email: identifier.includes('@') ? identifier : '',
+          username: identifier,
+          role: 'Parent',
+          studentId,
+          status: 'approved',
+          passwordHash: await hashPin(pwd),
+          createdAt: new Date().toISOString()
+        });
+        saveUsers(users);
+        logActivity(`Admin created Parent account: ${fullName} (linked to ${studentId})`);
+        renderUserApprovals();
+        msg.textContent = 'Parent account created & approved!';
+        msg.className = 'text-xs font-semibold rounded-xl px-3 py-2 text-center bg-emerald-50 text-emerald-700 border border-emerald-200';
+        setTimeout(() => closeModal('modal-admin-parent'), 700);
+      });
+
+      document.getElementById('btn-add-subject')?.addEventListener('click', () => {
+        document.getElementById('sub-id').value = '';
+        document.getElementById('subject-form')?.reset();
+        document.getElementById('modal-subject-title').textContent = 'Add Subject';
+        openModal('modal-subject');
+      });
+      document.getElementById('subject-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('sub-id').value;
+        const name = document.getElementById('sub-name').value.trim();
+        const code = document.getElementById('sub-code').value.trim();
+        const classroomId = document.getElementById('sub-classroom').value;
+        if (id) { const s = db.subjects.find(x => x.id === id); if (s) Object.assign(s, { name, code, classroomId }); }
+        else { db.subjects.push({ id: 'SUB-' + Date.now(), name, code, classroomId }); }
+        saveDB(); renderSubjects(); closeModal('modal-subject');
+      });
+
+      // QR Scan Submit
+      document.getElementById('btn-qr-simulate-submit')?.addEventListener('click', () => {
+        const pid = document.getElementById('qr-simulate-select')?.value;
+        if (!pid) return;
+        const { status, nowTime } = markAttendanceWithTime(pid);
+        const res = document.getElementById('qr-scan-result');
+        if (res) { res.textContent = `Logged ${pid} as ${status} at ${nowTime}`; res.classList.remove('hidden'); }
+        renderDashboard();
+      });
+
+      // Face Scan Capture & Upload
+      document.getElementById('btn-face-capture')?.addEventListener('click', () => {
+        const pid = document.getElementById('face-person-select')?.value;
+        if (!pid) return;
+        const video = document.getElementById('face-video');
+        const canvas = document.getElementById('face-canvas');
+        let photo = '';
+        if (video?.videoWidth) {
+          canvas.width = 160; canvas.height = 160;
+          canvas.getContext('2d').drawImage(video, 0, 0, 160, 160);
+          photo = canvas.toDataURL('image/jpeg', 0.7);
+        }
+        const { status, nowTime } = markAttendanceWithTime(pid, photo);
+        const res = document.getElementById('face-scan-result');
+        if (res) { res.textContent = `Captured & marked ${pid} as ${status} (${nowTime})`; res.classList.remove('hidden'); }
+      });
+
+      document.getElementById('face-upload-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        const pid = document.getElementById('face-person-select')?.value;
+        if (!file || !pid) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const { status, nowTime } = markAttendanceWithTime(pid, reader.result);
+          const res = document.getElementById('face-scan-result');
+          if (res) { res.textContent = `Photo saved! Marked ${pid} as ${status} (${nowTime})`; res.classList.remove('hidden'); }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // CSV Exports
+      function downloadCSV(filename, rows) {
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = filename; a.click();
+      }
+      document.getElementById('btn-export-grades')?.addEventListener('click', () => {
+        downloadCSV('aksonesavanh-grades.csv', [
+          ['ID', 'Name', 'Classroom', 'Math', 'English', 'Lao', 'Science', 'Average', 'Grade'],
+          ...db.students.map(s => {
+            const avg = calcAverage(s.scores);
+            return [s.id, s.name, getClassroomName(s.classroomId), s.scores.math, s.scores.eng, s.scores.lao, s.scores.sci, avg, letterGrade(avg)];
+          })
+        ]);
+      });
+      document.getElementById('btn-export-payroll')?.addEventListener('click', () => {
+        downloadCSV('aksonesavanh-payroll-lak.csv', [
+          ['ID', 'Name', 'Base Salary (LAK)', 'Allowance (LAK)', 'Deduction (LAK)', 'Net Pay (LAK)', 'Status'],
+          ...[...db.teachers, ...db.admins].map(e => [e.id, e.name, e.baseSalary, e.allowance, e.deduction, e.baseSalary + e.allowance - e.deduction, e.paid ? 'Paid' : 'Pending'])
+        ]);
+      });
+
+      document.getElementById('btn-reset-demo')?.addEventListener('click', () => {
+        db = createSeedData(); saveDB(); syncClassroomDropdowns(); switchView('dashboard');
+      });
+
+      switchView('dashboard');
+    });
+  </script>
+</body>
+</html>
