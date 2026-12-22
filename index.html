@@ -1921,7 +1921,16 @@
       document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => setLanguage(btn.dataset.lang)));
       document.getElementById('tab-login')?.addEventListener('click', () => switchAuthTab('login'));
       document.getElementById('tab-register')?.addEventListener('click', () => switchAuthTab('register'));
-
+const regRoleEl = document.getElementById('reg-role');
+      const regParentWrap = document.getElementById('reg-parent-student-wrap');
+      const syncParentStudentWrap = () => {
+        if (!regRoleEl || !regParentWrap) return;
+        const isParent = regRoleEl.value === 'Parent';
+        regParentWrap.classList.toggle('hidden', !isParent);
+        if (isParent) syncClassroomDropdowns();
+      };
+      regRoleEl?.addEventListener('change', syncParentStudentWrap);
+      syncParentStudentWrap();
       document.querySelectorAll('.toggle-pwd-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = document.getElementById(btn.dataset.togglePwd);
