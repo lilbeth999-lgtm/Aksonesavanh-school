@@ -1261,10 +1261,13 @@
       area.classList.add('hidden');
     }
 
-    function applyRoleAccess() {
-      const isParent = currentUser?.role === 'Parent';
-      const isAdmin = currentUser?.role === 'Admin';
+   function applyRoleAccess() {
+      const role = currentUser?.role;
+      const isParent = role === 'Parent';
+      const isTeacher = role === 'Teacher';
+      const isAdmin = role === 'Admin';
       const allowedForParent = ['student-attendance', 'grades'];
+      const restrictedForTeacher = ['dashboard', 'admin-attendance', 'payroll'];
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const view = btn.dataset.view;
         if (view === 'approvals') {
@@ -1274,6 +1277,8 @@
         }
         if (isParent) {
           btn.classList.toggle('hidden', !allowedForParent.includes(view));
+        } else if (isTeacher) {
+          btn.classList.toggle('hidden', restrictedForTeacher.includes(view));
         } else {
           btn.classList.remove('hidden');
         }
@@ -1281,6 +1286,12 @@
     }
 
     function switchView(view) {
+      const role = currentUser?.role;
+      if (role === 'Teacher' && ['dashboard', 'admin-attendance', 'payroll'].includes(view)) {
+        view = 'student-attendance';
+      } else if (role === 'Parent' && !['student-attendance', 'grades'].includes(view)) {
+        view = 'student-attendance';
+      }
       document.querySelectorAll('.app-view').forEach(sec => sec.classList.add('hidden'));
       document.getElementById('view-' + view)?.classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(btn => {
