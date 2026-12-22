@@ -939,7 +939,70 @@
 
   <!-- PRINT AREA -->
   <div id="print-area" class="hidden"></div>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    const appId = 'aksonesavanh-school';
+   const firebaseConfig = {
+      apiKey: "AIzaSyAb0I9a7tHoVnZUNxXyeeidR8LKMXZblkc",
+      authDomain: "aksonesavanh-school.firebaseapp.com",
+      projectId: "aksonesavanh-school",
+      storageBucket: "aksonesavanh-school.firebasestorage.app",
+      messagingSenderId: "906470328352",
+      appId: "1:906470328352:web:0464e8e3a34daad62b9445"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const firestore = getFirestore(app);
+
+      async function initFirebaseSync() {
+        await signInAnonymously(auth);
+        if (!auth.currentUser) return;
+
+        window.__fbSaveDB = async (data) => {
+          try {
+            await setDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'school_state', 'main'), {
+              payload: JSON.stringify(data),
+              updatedAt: new Date().toISOString()
+            });
+          } catch (err) { console.warn('Firestore saveDB error:', err); }
+        };
+
+        window.__fbSaveUsers = async (users) => {
+          try {
+            await setDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'school_users', 'list'), {
+              payload: JSON.stringify(users),
+              updatedAt: new Date().toISOString()
+            });
+          } catch (err) { console.warn('Firestore saveUsers error:', err); }
+        };
+
+        onSnapshot(doc(firestore, 'artifacts', appId, 'public', 'data', 'school_state', 'main'), (snap) => {
+          if (!snap.exists()) return;
+          try {
+            const remoteDb = JSON.parse(snap.data()?.payload || '');
+            if (remoteDb && typeof window.__applyRemoteDB === 'function') window.__applyRemoteDB(remoteDb);
+          } catch (e) {}
+        });
+
+        onSnapshot(doc(firestore, 'artifacts', appId, 'public', 'data', 'school_users', 'list'), (snap) => {
+          if (!snap.exists()) return;
+          try {
+            const remoteUsers = JSON.parse(snap.data()?.payload || '');
+            if (Array.isArray(remoteUsers) && typeof window.__applyRemoteUsers === 'function') window.__applyRemoteUsers(remoteUsers);
+          } catch (e) {}
+        });
+      }
+
+      if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        initFirebaseSync().catch(err => console.warn('Firebase init error:', err));
+      }
+    } catch (e) { console.warn('Firebase setup skipped:', e); }
+  </script>
   <script>
     // =========================================================================
     // 1. MULTI-LANGUAGE (EN / TH / LO)
@@ -1144,10 +1207,17 @@
     }
 
     let db = loadDB();
-    function saveDB() {
+   function saveDB() {
       try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+      if (typeof window.__fbSaveDB === 'function') window.__fbSaveDB(db);
     }
-
+    window.__applyRemoteDB = (remoteDb) => {
+      db = remoteDb;
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+      syncClassroomDropdowns();
+      const activeView = document.querySelector('.app-view:not(.hidden)')?.id?.replace('view-', '');
+      if (activeView) switchView(activeView);
+    };
     // =========================================================================
     // 3. HELPERS
     // =========================================================================
@@ -1725,8 +1795,16 @@
       } catch (e) {}
       return [];
     }
-    function saveUsers(users) { try { localStorage.setItem(SEC_USERS_KEY, JSON.stringify(users)); } catch (e) {} }
-
+  function saveUsers(users) {
+      try { localStorage.setItem(SEC_USERS_KEY, JSON.stringify(users)); } catch (e) {}
+      if (typeof window.__fbSaveUsers === 'function') window.__fbSaveUsers(users);
+    }
+    window.__applyRemoteUsers = (remoteUsers) => {
+      try { localStorage.setItem(SEC_USERS_KEY, JSON.stringify(remoteUsers)); } catch (e) {}
+      updatePendingApprovalsUI();
+      const activeView = document.querySelector('.app-view:not(.hidden)')?.id?.replace('view-', '');
+      if (activeView === 'approvals') renderUserApprovals();
+    };
     async function ensureDefaultAdmin() {
       const users = loadUsers();
       let changed = false;
