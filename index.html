@@ -1617,8 +1617,19 @@ document.getElementById('teacher-form')?.addEventListener('submit', (e) => {
 
   db.admins = db.admins || [];
   db.admins.push({ id, name, role });
-
-  saveTeacherRoster();
+if (role === 'Teacher') {
+    db.teachers = db.teachers || [];
+    const alreadyInTeachers = db.teachers.some(t => t.id === id);
+    if (!alreadyInTeachers) {
+      db.teachers.push({
+        id,
+        name,
+        dept: 'General',
+        homeroom: ''
+      });
+    }
+  }
+  saveTeacherRoster();if (typeof renderTeacherAttendance === 'function') renderTeacherAttendance();
   closeAddTeacherModal();
 });
     function renderGrades() {
