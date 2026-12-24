@@ -600,6 +600,8 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="openFaceScannerModal('admin')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">📸 Face Scan</button>
+             <button type="button" onclick="openAddTeacherModal()" class="px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold shadow">+ Add Teacher</button>
+          <button type="button" onclick="saveTeacherRoster()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">Save</button>
               <button type="button" onclick="openQRScannerModal('admin')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">📱 QR Scan</button>
             </div>
           </div>
@@ -765,7 +767,36 @@
       </main>
     </div>
   </div>
-
+<!-- MODAL: ADD TEACHER -->
+<div id="modal-teacher" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200 fade-in">
+    <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white px-6 py-4 flex items-center justify-between">
+      <h3 class="text-sm font-extrabold">Add Teacher / Staff</h3>
+      <button type="button" onclick="closeAddTeacherModal()" class="text-2xl leading-none text-slate-300 hover:text-white">&times;</button>
+    </div>
+    <form id="teacher-form" class="p-6 space-y-3.5">
+      <input id="teacher-name" type="text" required placeholder="Full Name (e.g. Ms. Nouk)"
+        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+      <input id="teacher-id" type="text" required placeholder="Staff ID (e.g. TCH-004)"
+        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+      <select id="teacher-role" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:border-blue-600">
+        <option value="Teacher">Teacher</option>
+        <option value="Registrar">Registrar</option>
+        <option value="Accountant">Accountant</option>
+        <option value="HR">HR</option>
+        <option value="IT Support">IT Support</option>
+      </select>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeAddTeacherModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+          Cancel
+        </button>
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow">
+          Save Teacher
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
   <!-- MODAL: QR SCAN -->
   <div id="modal-qr-scan" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200 fade-in">
@@ -1546,10 +1577,50 @@
     function renderAdminAttendance() {
       const date = document.getElementById('adm-att-date')?.value || TODAY;
       const role = document.getElementById('adm-att-role')?.value || 'All';
-      const list = role === 'All' ? db.admins : db.admins.filter(a => a.role === role);
-      document.getElementById('adm-att-tbody').innerHTML = list.map(a => renderAttendanceRow(a, a.role, date, false)).join('');
+ db.admins = db.admins || [];
+  const list = role === 'All' ? db.admins : db.admins.filter(a => a.role === role);
+  document.getElementById('adm-att-tbody').innerHTML = list.map(a => `
+    <tr>
+      ${renderAttendanceRow(a, a.role, date, false).replace(/<\/tr>\s*$/i, '')}
+      <td class="px-3 py-2 text-right">
+        <button type="button" onclick="deleteAdminStaff('${a.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Delete</button>
+      </td>
+    </tr>
+  `).join('');
     }
+function openAddTeacherModal() {
+  document.getElementById('teacher-form')?.reset();
+  document.getElementById('modal-teacher')?.classList.remove('hidden');
+}
 
+function closeAddTeacherModal() {
+  document.getElementById('modal-teacher')?.classList.add('hidden');
+}
+
+function deleteAdminStaff(id) {
+  if (!confirm('Delete this teacher/staff member?')) return;
+  db.admins = (db.admins || []).filter(item => item.id !== id);
+  saveTeacherRoster();
+}
+
+function saveTeacherRoster() {
+  if (typeof savedDB === 'function') savedDB();
+  if (typeof renderAdminAttendance === 'function') renderAdminAttendance();
+}
+
+document.getElementById('teacher-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('teacher-name').value.trim();
+  const id = document.getElementById('teacher-id').value.trim();
+  const role = document.getElementById('teacher-role').value;
+  if (!name || !id) return;
+
+  db.admins = db.admins || [];
+  db.admins.push({ id, name, role });
+
+  saveTeacherRoster();
+  closeAddTeacherModal();
+});
     function renderGrades() {
       const cls = document.getElementById('grades-classroom-filter')?.value || 'All';
       const q = (document.getElementById('grades-search')?.value || '').toLowerCase();
