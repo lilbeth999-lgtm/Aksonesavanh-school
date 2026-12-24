@@ -1599,7 +1599,9 @@ function closeAddTeacherModal() {
 
 function deleteAdminStaff(id) {
   if (!confirm('Delete this teacher/staff member?')) return;
+ db.teachers = (db.teachers || []).filter(item => item.id !== id);
   db.admins = (db.admins || []).filter(item => item.id !== id);
+if (typeof renderTeacherAttendance === 'function') renderTeacherAttendance();
   saveTeacherRoster();
 }
 
